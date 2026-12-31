@@ -174,13 +174,23 @@ function passoRevisao(k, n) {
   return c.i < 3 ? F[n % 2 ? 've' : 'ouve'](i, viz) : c.i < 8 ? F[n % 2 ? 'acha' : 'ouve'](i, viz) : { e: 'digita', i, ouve: n % 2, k };
 }
 
+/* ---------- sem áudio ---------- */
+let surdo = 0;
+const ouvir = p => !!p && ((p.e === 'escolhe' && !!p.toca && !/lang="ko"/.test(p.q || '')) || ((p.e === 'monta' || p.e === 'digita') && !!p.ouve));
+function semOuvir(p) {
+  if (p.e === 'monta' || p.e === 'digita') return { ...p, ouve: 0 };
+  const it = p.k && achaItem(p.k); if (!it) return null;
+  if (p.k[0] === 'w') return { ...F.acha(it, [...PAL.values()].filter(w => !it.l || Math.abs(LIC.indexOf(w.l) - LIC.indexOf(it.l)) < 9)), re: p.re };
+  if (p.k[0] === 'j') return { ...F.jve(it, [...LET.values()]), re: p.re };
+  return null;
+}
 /* ---------- sessão ---------- */
 let ses = null;
 function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
   const q = [...o.passos], total = q.length; let n = 0, certos = 0, feitos = 0, atual, ex, t0 = Date.now(), fase = ''; const erro = new Map(), visto = new Set();
   const P = $('#palco'); P.hidden = false; P.dataset.d = o.cor; document.body.style.overflow = 'hidden'; $('main').inert = $('nav').inert = true;
   P.innerHTML = `<div class="topo"><button id="sai" aria-label="Sair">${ico('x')}</button><div class="barra" role="progressbar" aria-label="Progresso"><i></i></div></div><div class="cena"><div></div></div><div class="rod"><div></div></div>`;
-  let seguidas = 0; const R = $('.cena>div', P), B = $('.rod', P), tempo = () => { const s = Math.min(120, (Date.now() - t0) / 1000); dia().s += s | 0; t0 = Date.now(); };
+  let seguidas = 0; surdo = 0; const R = $('.cena>div', P), B = $('.rod', P), tempo = () => { const s = Math.min(120, (Date.now() - t0) / 1000); dia().s += s | 0; t0 = Date.now(); };
   const fecha = () => { cala(); ex?.sai?.(); tempo(); salva(); P.hidden = true; P.innerHTML = ''; document.body.style.overflow = ''; $('main').inert = $('nav').inert = false; document.removeEventListener('keydown', tecla); ses = null; redesenha(); };
   const rod = (cls, msg, bt, f, pu, fp) => { B.className = 'rod ' + cls; B.firstChild.innerHTML = `<div class="msg">${msg}</div>${pu ? `<button class="lk" id="pu">${pu}</button>` : ''}${bt ? `<button class="btn ${cls ? '' : 'd'}" id="ok"${f ? '' : ' disabled'}>${bt}</button>` : ''}`; if (bt && f) $('#ok', B).onclick = f; if (pu) $('#pu', B).onclick = fp; };
   const api = {
@@ -199,8 +209,12 @@ function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
   function abre(p) {
     atual = p; fase = 'faz'; cala(); tempo(); $('.barra i', P).style.width = Math.min(100, (n - 1) / q.length * 100) + '%';
     ex = E[p.e](p, api); R.innerHTML = ex.html; R.parentNode.scrollTop = 0; R.classList.remove('entra'); void R.offsetWidth; R.classList.add('entra'); P.classList.toggle('trava', !ex.livre && !ex.consulta);
-    const pula = () => { ex.sai?.(); if (ex.aoPularFica) { ex.aoPularFica(R); $('#pu', B)?.remove(); return; } ex.aoPular?.(); if (p.e === 'fala' && calado) for (let i = q.length; i-- > n;) if (q[i].e === 'fala') q.splice(i, 1); prox(); };
-    rod('', '', ex.semBotao ? '' : ex.bt || (ex.livre ? 'Continuar' : 'Conferir'), ex.livre ? prox : null, ex.pula, pula); ex.monta?.(R, api); [p, q[n]].forEach(x => { const t = x?.w?.ko || x?.s?.ko || x?.i?.ko || x?.toca; if (t) prepara(t); });
+    const ouve = ouvir(p), txt = p.toca || p.s?.ko || p.i?.ko;
+    const pula = () => { ex.sai?.(); if (ex.aoPularFica) { ex.aoPularFica(R); $('#pu', B)?.remove(); return; } ex.aoPular?.();
+      if (ouve && !ex.pula) { surdo = 1; cala(); for (let i = q.length; i-- > n;) if (ouvir(q[i])) { const c = semOuvir(q[i]); c ? q[i] = c : q.splice(i, 1); } avisa('Sem áudio nesta sessão: os exercícios de ouvir viraram leitura.'); }
+      if (p.e === 'fala' && calado) for (let i = q.length; i-- > n;) if (q[i].e === 'fala') q.splice(i, 1); prox(); };
+    rod('', '', ex.semBotao ? '' : ex.bt || (ex.livre ? 'Continuar' : 'Conferir'), ex.livre ? prox : null, ex.pula || (ouve ? 'Não posso ouvir agora' : ''), pula); ex.monta?.(R, api);
+    if (ouve && txt) { const so = $('.sons', R); if (so) { so.insertAdjacentHTML('afterend', '<button class="lk vesc">Ver escrito</button>'); $('.vesc', R).onclick = e => { e.currentTarget.outerHTML = `<div class="esct">${kp(txt, 'p', 'frase')}<span class="sub">${esc(H.roman(txt))}</span></div>`; }; } } [p, q[n]].forEach(x => { const t = x?.w?.ko || x?.s?.ko || x?.i?.ko || x?.toca; if (t) prepara(t); });
   }
   function termina() {
     fase = 'fim'; cala(); tempo(); const pc = feitos ? Math.round(certos / feitos * 100) : 100; $('.barra i', P).style.width = '100%'; const x = o.fim({ pc, erro, certos, feitos }) || {}; salva();
