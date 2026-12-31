@@ -1,0 +1,86 @@
+/* Toque numa palavra: significado, partícula, pronúncia e como se escreve. Também a festa de fim e as boas-vindas. */
+const PART = { 에서는: 'lugar da ação + tópico', 에서: 'lugar da ação, ou origem', 에게: 'para (alguém)', 한테: 'para (alguém), informal', 까지: 'até', 부터: 'desde, a partir de', 처럼: 'como, igual a', 보다: 'do que (comparação)', 하고: 'e, com', 이랑: 'e, com (informal)', 랑: 'e, com (informal)', 으로: 'por, para, de (meio ou direção)', 로: 'por, para, de (meio ou direção)', 은: 'marca o assunto (tópico)', 는: 'marca o assunto (tópico)', 이: 'marca o sujeito', 가: 'marca o sujeito', 을: 'marca o objeto', 를: 'marca o objeto', 에: 'em, para, às (lugar, destino, tempo)', 도: 'também', 의: 'de (posse)', 만: 'só, apenas', 요: 'deixa educado', 이에요: 'é, sou (educado)', 예요: 'é, sou (educado)', 이야: 'é (informal)', 야: 'é (informal)', 입니다: 'é, sou (formal)' };
+const PK = Object.keys(PART).sort((a, b) => b.length - a.length);
+const FIMV = ['아요', '어요', '았어요', '었어요', '고', '지만', '면', '으면', '는', '은', '을', '기', '세요', '으세요', '습니다', '다', '는데', '려고', '으려고', '러', '으러', '고 싶어요', '지 마', '자', '네요', '잖아', 'ㄹ', 'ㄴ', 'ㄹ 거예요', 'ㅂ니다', '아', '어', '았어', '었어'].map(f => H.jamos(f.replace(/ /g, '')).join(''));
+let VERB = null;
+function verbos() { /* forma de dicionário (de "(가다)" nas palavras) -> palavra */
+  if (VERB) return VERB; VERB = new Map();
+  for (const w of PAL.values()) { const m = w.pt.match(/\(([가-힣]+다)\)/); if (m && !VERB.has(m[1])) VERB.set(m[1], w); }
+  return VERB;
+}
+const temW = k => PAL.get(k) || (S.extra[k] && { ko: k, pt: S.extra[k], extra: 1 });
+function entende(t) {
+  t = t.replace(/[^가-힣]/g, ''); if (!t) return null;
+  const f = FRA.get(t); if (f) return { ko: t, pt: f.pt, frase: 1 };
+  if (temW(t)) return { ...temW(t), forma: t };
+  if (PART[t]) return { ko: t, pt: PART[t], so: 1 };
+  const hada = b => { const w = verbos().get(b + '하다'); return w && { ko: b, pt: w.pt.replace(/\s*\([^)]*\)/, '').split(',')[0] + ' (de ' + b + '하다)' }; };
+  if (hada(t)) return hada(t);
+  for (const p of PK) if (t.length > p.length && t.endsWith(p)) { const b = t.slice(0, -p.length); if (temW(b)) return { ...temW(b), forma: t, part: p }; if (hada(b)) return { ...hada(b), forma: t, part: p }; }
+  const jt = H.jamos(t).join(''); let best = null;
+  for (const [d, w] of verbos()) {
+    let st = d.slice(0, -1), j = jt;
+    if (st.endsWith('하')) for (const [a, b] of [['했어요', '하았어요'], ['해요', '하어요'], ['해서', '하어서'], ['했어', '하았어'], ['해', '하어']]) if (t.endsWith(a)) j = H.jamos(t.slice(0, -a.length) + b).join('');
+    const js = H.jamos(st).join(''); if (!j.startsWith(js)) continue; const resto = j.slice(js.length);
+    if ((resto === '' || FIMV.includes(resto) || resto.startsWith('ㅇㅓ') || resto.startsWith('ㅇㅏ')) && (!best || js.length > best.n)) best = { n: js.length, d, w };
+  }
+  const hm = t.match(/^(.+?)(하|해|했)/); if (hm && temW(hm[1]) && !best) { const w = temW(hm[1]); return { ko: hm[1] + '하다', pt: 'fazer: ' + w.pt, forma: t, verbo: 1 }; }
+  if (best && best.n >= 2) return { ko: best.d, pt: best.w.pt.replace(/\s*\([^)]*\)/, ''), forma: t, verbo: 1 };
+  return null;
+}
+function soletra(t) { /* blocos com traço animado e as letras de cada um */
+  return `<div class="sol">${[...t].filter(c => H.isSyl(c) || H.isJ(c)).map(c => `<div class="bl"><div class="gl">${glifo(c, 1, 8)}</div><div class="jm">${(H.isSyl(c) ? H.split(c).filter(Boolean) : [c]).flatMap(j => [...(H.CL[j] || j)]).map(j => { const l = LET.get(j) || LET.get(H.VC[j] ? j : '') ; return `<button data-jm="${j}"><span lang="ko">${j === 'ㅇ' && H.split(c)[0] === 'ㅇ' && !H.split(c)[2] ? 'ㅇ' : j}</span><small>${esc(l?.r || H.RV[j] || H.RL[j] || '')}</small></button>`; }).join('')}</div></div>`).join('')}</div>`;
+}
+function consulta(t, alvo) {
+  const ws = t.replace(/[^가-힣ㄱ-ㅣ ]/g, ' ').trim().split(/\s+/).filter(Boolean); if (ws.length > 1 && !FRA.get(ws.join(' '))) return varias(ws);
+  t = t.replace(/[^가-힣ㄱ-ㅣ]/g, ''); if (!t) return;
+  if (H.isJ(t) && t.length === 1 && LET.get(t)) return verLetra(t);
+  const r = entende(t), base = r?.ko || t, dentro = !!ses, id = 'w:' + base, tem = !!S.srs[id];
+  const frase = alvo?.closest('[data-fr]')?.dataset.fr, fr = frase && FRA.get(frase);
+  folha(`<div class="cp"><div class="cw"><span lang="ko" class="ko">${esc(t)}</span><span class="sons">${bsom(t)}${blen(t)}</span></div>${leitura(t)}
+  ${r ? `<p class="pt">${esc(r.pt)}</p>${r.part ? `<p class="nt">${ko(base, 'b')} + ${ko(r.part, 'b')} <span class="sub">${esc(PART[r.part])}</span></p>` : r.verbo ? `<p class="nt">Forma conjugada de ${ko(base, 'b')}</p>` : ''}` : `<p class="pt sub" id="cpq">${pensa ? 'Ainda não está no curso.' : 'Esta palavra ainda não está no curso.'}</p>`}
+  ${fr && fr.ko !== t ? `<p class="nt sub">Na frase: ${esc(fr.pt)}</p>` : ''}</div>
+  <h3 class="cpt">Como se escreve <button class="lk p" id="rev">ver de novo</button></h3>${soletra(t)}
+  <div class="sons" style="justify-content:flex-start;flex-wrap:wrap">${dentro ? '' : `<button class="btn l s" id="cpt">Treinar escrita</button>`}${r && !r.frase && !r.so && !tem ? `<button class="btn s d" id="cpg">Guardar na revisão</button>` : r && tem ? '<span class="sub p">Já está na sua revisão</span>' : ''}${!r && pensa ? '<button class="btn s d" id="cpi">Perguntar ao Claude</button>' : ''}</div>`);
+  $('#folha').classList.add('cons'); diz(t, 0, null, !vozKo() && !fala);
+  $('#rev').onclick = () => { const s = $('.sol', $('#folha')); s.outerHTML = soletra(t); liga1(); };
+  const liga1 = () => $$('[data-jm]', $('#folha')).forEach(b => b.onclick = () => { const j = b.dataset.jm; if (LET.get(j)) verLetra(j); else diz(j); }); liga1();
+  $('#cpt')?.addEventListener('click', () => { $('#folha').close(); treino(t, r?.pt || ''); });
+  $('#cpg')?.addEventListener('click', e => { if (!PAL.has(base)) S.extra[base] = r.pt; novo(id); salva(); e.target.outerHTML = '<span class="sub p">Guardada. Volta amanhã na revisão.</span>'; nav(); });
+  $('#cpi')?.addEventListener('click', async e => {
+    const b = e.target; b.disabled = true; b.textContent = 'Perguntando…';
+    try { const j = await pensa.json(`Palavra coreana: "${t}"${frase ? ` (na frase "${frase}")` : ''}. Para um brasileiro aprendendo coreano, responda SOMENTE JSON: {"base":"forma de dicionário em Hangul","pt":"significado curto em português do Brasil","nota":"uma frase curta explicando a forma: partícula, conjugação ou contração; ou string vazia"}`);
+      if (!b.isConnected) return; const q = $('#cpq'); q.classList.remove('sub'); q.textContent = String(j.pt || ''); if (j.nota) q.insertAdjacentHTML('afterend', `<p class="nt">${rico(String(j.nota))}</p>`);
+      const k = String(j.base || t).replace(/[^가-힣 ]/g, '').trim() || t; b.outerHTML = `<button class="btn s d" id="cpg2">Guardar ${esc(k)} na revisão</button>`;
+      $('#cpg2').onclick = ev => { if (!PAL.has(k)) S.extra[k] = String(j.pt || ''); novo('w:' + k); salva(); ev.target.outerHTML = '<span class="sub p">Guardada.</span>'; nav(); };
+    } catch (x) { if (b.isConnected) { b.disabled = false; b.textContent = x?.code === 'rate_limited' ? 'Espere um pouco e tente de novo' : 'Tentar de novo'; } }
+  });
+}
+document.addEventListener('click', e => {
+  const w = e.target.closest('.pw'); if (!w || e.target.closest('button,a,.op,.tile,[data-v],[data-diz],textarea,input')) return;
+  e.stopPropagation(); if (ses && ses.fase === 'faz' && !ses.ex.livre && !ses.ex.consulta) return avisa('Responda primeiro. Depois toque na palavra para ver o que significa.');
+  consulta(w.textContent, w);
+});
+$('#folha').addEventListener('close', () => $('#folha').classList.remove('cons'));
+
+/* festa de retalhos ao fechar uma lição */
+function festa(n = 34) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cs = ['#2b4a8f', '#cf3f69', '#f0b429', '#5c7f4c', '#74478a', '#c0402b', '#3b3945'], d = document.createElement('div'); d.className = 'festa'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = Array.from({ length: n }, () => { const s = 8 + Math.random() * 14; return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s * (.6 + Math.random() * .8)}px;background:${cs[Math.random() * 7 | 0]};--x:${(Math.random() - .5) * 220}px;--r:${(Math.random() - .5) * 900}deg;animation-delay:${Math.random() * .35}s;animation-duration:${1.6 + Math.random() * 1.2}s"></i>`; }).join('');
+  document.body.append(d); setTimeout(() => d.remove(), 3400);
+}
+/* números que sobem */
+function conta(root) { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; $$('[data-n]', root).forEach(el => { const n = +el.dataset.n, t0 = performance.now(); if (!n) return; const f = t => { const p = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
+
+/* boas-vindas, uma vez */
+function boasVindas() {
+  folha(`<h2>Como o Jogak funciona</h2><div class="bv">${[['아', 'Siga a trilha', 'Cada lição ensina poucas coisas e costura um retalho. Sem energia, sem limite: faça quantas quiser.'], ['뭐', 'Toque nas palavras', 'Qualquer palavra coreana sublinhada mostra o que significa, como se pronuncia e como se escreve, traço por traço.'], ['또', 'Revise um pouco por dia', 'O que você aprendeu volta na aba Revisar pouco antes de você esquecer.']].map(([g, t, p], i) => `<div style="--i:${i}"><span>${glifo(g, 1, 9)}</span><div><b>${t}</b><p class="sub p">${p}</p></div></div>`).join('')}</div><button class="btn d" data-x>Vamos lá</button>`);
+  S.boas = 1; salva();
+}
+
+function varias(ws) { /* várias palavras: cada uma com o sentido, toque para abrir */
+  const t = ws.join(' ');
+  folha(`<div class="cp"><div class="cw"><span lang="ko" class="ko" style="font-size:clamp(28px,7vw,40px)">${esc(t)}</span><span class="sons">${bsom(t)}${blen(t)}</span></div>${leitura(t)}</div><h3 class="cpt">Palavra por palavra</h3><div class="pal" style="display:block">${ws.map(w => { const r = entende(w); return `<button data-w="${esc(w)}">${kp(w, 'span', 'k')}<span class="m"><span>${r ? esc(r.pt) : '<span class="sub">ainda não está no curso</span>'}</span>${r?.part ? `<span class="sub p">${esc(r.ko)} + ${esc(r.part)}</span>` : ''}</span></button>`; }).join('')}</div><p class="sub p">Toque numa palavra para ver como se escreve.</p>`);
+  $('#folha').classList.add('cons'); diz(t, 0, null, !vozKo() && !fala); $$('[data-w]', $('#folha')).forEach(b => b.onclick = () => consulta(b.dataset.w));
+}

@@ -1,8 +1,10 @@
 /* Base: dados do curso, progresso, áudio, voz e utilidades. */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ko = (s, tag = 'span', cls = '') => `<${tag} lang="ko"${cls ? ` class="${cls}"` : ''}>${esc(s)}</${tag}>`;
-const rico = s => esc(s).replace(/[가-힣ㄱ-ㅣ]+(?:[ .,?!]*[가-힣ㄱ-ㅣ]+)*[?!]?/g, m => `<span lang="ko">${m}</span>`);
+const pw = s => esc(s).replace(/[가-힣]+/g, m => `<span class="pw">${m}</span>`);
+const ko = (s, tag = 'span', cls = '') => `<${tag} lang="ko"${cls ? ` class="${cls}"` : ''}>${pw(s)}</${tag}>`;
+const kp = (s, tag = 'span', cls = '') => `<${tag} lang="ko"${cls ? ` class="${cls}"` : ''}>${esc(s)}</${tag}>`;
+const rico = s => esc(s).replace(/[가-힣ㄱ-ㅣ]+(?:[ .,?!]*[가-힣ㄱ-ㅣ]+)*[?!]?/g, m => `<span lang="ko">${m.replace(/[가-힣]+|[ㄱ-ㅣ]/g, w => `<span class="pw">${w}</span>`)}</span>`);
 const mix = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pega = (a, n) => mix(a).slice(0, n);
 const hoje = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
@@ -44,7 +46,7 @@ const LIC = FASES.flatMap(f => f.ls);
 const achaItem = k => k[0] === 'j' ? LET.get(k.slice(2)) : k[0] === 'w' ? PAL.get(k.slice(2)) || (S.extra[k.slice(2)] && { ko: k.slice(2), pt: S.extra[k.slice(2)], extra: 1 }) : FRA.get(k.slice(2));
 
 /* ---------- progresso ---------- */
-const VAZIO = () => ({ v: 1, done: {}, srs: {}, dias: {}, extra: {}, cfg: { rom: true, fala: true, voz: 1, meta: 10, t: 0 }, zerou: 0 });
+const VAZIO = () => ({ v: 1, done: {}, srs: {}, dias: {}, extra: {}, cfg: { rom: true, fala: true, voz: 1, meta: 10, t: 0 }, zerou: 0, boas: 0 });
 let S = VAZIO(), nuvem = null, nuvemOk = false;
 const CH = 'jogak';
 function junta(a, b) { /* une dois aparelhos sem perder nada */
