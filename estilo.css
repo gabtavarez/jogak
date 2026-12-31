@@ -236,3 +236,4 @@ dialog[open]{animation:entra .28s cubic-bezier(.2,.9,.3,1)}dialog[open]::backdro
 .par .op{padding-right:34px}
 .vesc{align-self:center}.esct{display:flex;flex-direction:column;align-items:center;gap:2px;animation:surge .4s cubic-bezier(.2,1.2,.4,1)}
 .jm button.mud{background:color-mix(in srgb,var(--d) 18%,var(--bg))}.jm button.mud small{color:var(--dt);font-weight:700}
+.hoje .fp.cl{background:color-mix(in srgb,var(--on) 25%,transparent);margin-top:auto}.hoje .fp.cl i{background:var(--on)}.hoje .fp.cl+.btn{margin-top:10px}
