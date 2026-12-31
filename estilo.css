@@ -231,3 +231,4 @@ dialog[open]{animation:entra .28s cubic-bezier(.2,.9,.3,1)}dialog[open]::backdro
 .lig::after{transition:left .2s cubic-bezier(.3,1.5,.5,1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .trava .cena .pw{text-decoration:none;cursor:default;background:none!important}
+.jm button.mu{opacity:.6}.jm button.mu small{font-style:italic}

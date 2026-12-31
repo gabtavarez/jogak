@@ -29,7 +29,7 @@ function entende(t) {
   return null;
 }
 function soletra(t) { /* blocos com traço animado e as letras de cada um */
-  return `<div class="sol">${[...t].filter(c => H.isSyl(c) || H.isJ(c)).map(c => `<div class="bl"><div class="gl">${glifo(c, 1, 8)}</div><div class="jm">${(H.isSyl(c) ? H.split(c).filter(Boolean) : [c]).flatMap(j => [...(H.CL[j] || j)]).map(j => { const l = LET.get(j) || LET.get(H.VC[j] ? j : '') ; return `<button data-jm="${j}"><span lang="ko">${j === 'ㅇ' && H.split(c)[0] === 'ㅇ' && !H.split(c)[2] ? 'ㅇ' : j}</span><small>${esc(l?.r || H.RV[j] || H.RL[j] || '')}</small></button>`; }).join('')}</div></div>`).join('')}</div>`;
+  return `<div class="sol">${[...t].filter(c => H.isSyl(c) || H.isJ(c)).map(c => `<div class="bl"><div class="gl">${glifo(c, 1, 8)}</div><div class="jm">${(H.isSyl(c) ? H.split(c).map((j, n) => [j, n]).filter(x => x[0]) : [[c, -1]]).flatMap(([j, n]) => [...(H.CL[j] || j)].map(x => [x, n])).map(([j, n]) => { const l = LET.get(j), r = j === 'ㅇ' && n === 0 ? 'mudo' : j === 'ㅇ' && n === 2 ? 'ng' : l?.r || H.RV[j] || H.RL[j] || ''; return `<button data-jm="${j}"${r === 'mudo' ? ' class="mu"' : ''}><span lang="ko">${j}</span><small>${esc(r)}</small></button>`; }).join('')}</div></div>`).join('')}</div>`;
 }
 function consulta(t, alvo) {
   const ws = t.replace(/[^가-힣ㄱ-ㅣ ]/g, ' ').trim().split(/\s+/).filter(Boolean); if (ws.length > 1 && !FRA.get(ws.join(' '))) return varias(ws);
