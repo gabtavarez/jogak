@@ -28,7 +28,7 @@ E.pares = (p, api) => {
     monta: r => $$('.op', r).forEach(o => o.onclick = () => {
       if (o.dataset.s === 'a') diz(o.dataset.k);
       if (!x || x.dataset.s === o.dataset.s) { x?.classList.remove('sel'); x = o; o.classList.add('sel'); return; }
-      if (x.dataset.k === o.dataset.k) { [x, o].forEach(e => { e.classList.remove('sel'); e.classList.add('foi'); e.disabled = true; }); if (++n === a.length) api.fim({ ok: erros < 3, leve: 1 }); }
+      if (x.dataset.k === o.dataset.k) { [x, o].forEach(e => { e.classList.remove('sel'); e.classList.add('ok'); e.disabled = true; e.insertAdjacentHTML('beforeend', '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'); setTimeout(() => e.classList.add('foi'), 650); }); diz(x.dataset.s === 'a' ? x.dataset.k : o.dataset.k); if (++n === a.length) api.fim({ ok: erros < 3, leve: 1 }); }
       else { const y = x; erros++;[y, o].forEach(e => { e.classList.remove('sel'); e.classList.add('no'); setTimeout(() => e.classList.remove('no'), 450); }); } x = null;
     }), semBotao: 1
   };
