@@ -28,8 +28,18 @@ function entende(t) {
   if (best && best.n >= 2) return { ko: best.d, pt: best.w.pt.replace(/\s*\([^)]*\)/, ''), forma: t, verbo: 1 };
   return null;
 }
+const SOMF = { ㄱ: 'k', ㄴ: 'n', ㄷ: 't', ㄹ: 'l', ㅁ: 'm', ㅂ: 'p', ㅇ: 'ng' }, ENDF = { ㄲ: 'ㄱ', ㅋ: 'ㄱ', ㅅ: 'ㄷ', ㅆ: 'ㄷ', ㅈ: 'ㄷ', ㅊ: 'ㄷ', ㅌ: 'ㄷ', ㅎ: 'ㄷ', ㅍ: 'ㅂ' };
+function somFinal(esc_, fala, prox) { /* som do batchim nesta palavra: igual, muda, some ou passa para a próxima sílaba */
+  if (H.CL[esc_]) return '';
+  const base = ENDF[esc_] || esc_; if (!fala) return prox === 'ㅇ' ? 'mudo' : 'liga';
+  const f = ENDF[fala] || fala; return f === base ? SOMF[base] || '' : 'vira ' + (SOMF[f] || f);
+}
 function soletra(t) { /* blocos com traço animado e as letras de cada um */
-  return `<div class="sol">${[...t].filter(c => H.isSyl(c) || H.isJ(c)).map(c => `<div class="bl"><div class="gl">${glifo(c, 1, 8)}</div><div class="jm">${(H.isSyl(c) ? H.split(c).map((j, n) => [j, n]).filter(x => x[0]) : [[c, -1]]).flatMap(([j, n]) => [...(H.CL[j] || j)].map(x => [x, n])).map(([j, n]) => { const l = LET.get(j), r = j === 'ㅇ' && n === 0 ? 'mudo' : j === 'ㅇ' && n === 2 ? 'ng' : l?.r || H.RV[j] || H.RL[j] || ''; return `<button data-jm="${j}"${r === 'mudo' ? ' class="mu"' : ''}><span lang="ko">${j}</span><small>${esc(r)}</small></button>`; }).join('')}</div></div>`).join('')}</div>`;
+  const cs = [...t], fs = [...H.say(t)], ok = fs.length === cs.length;
+  return `<div class="sol">${cs.map((c, k) => [c, k]).filter(([c]) => H.isSyl(c) || H.isJ(c)).map(([c, k]) => `<div class="bl"><div class="gl">${glifo(c, 1, 8)}</div><div class="jm">${(H.isSyl(c) ? H.split(c).map((j, n) => [j, n]).filter(x => x[0]) : [[c, -1]]).flatMap(([j, n]) => [...(H.CL[j] || j)].map(x => [x, n, j])).map(([j, n, o]) => { const l = LET.get(j); let r = l?.r || H.RV[j] || H.RL[j] || '', cl = '';
+    if (j === 'ㅇ' && n === 0) { r = 'mudo'; cl = 'mu'; }
+    else if (n === 2) { const sf = ok && H.isSyl(fs[k]) ? somFinal(o, H.split(fs[k])[2], H.isSyl(fs[k + 1] || '') ? H.split(fs[k + 1])[0] : '') : ''; if (sf) { r = sf; if (/^(vira|liga)/.test(sf)) cl = 'mud'; if (sf === 'mudo') cl = 'mu'; } else if (!H.CL[o]) r = SOMF[ENDF[o] || o] || r; }
+    return `<button data-jm="${j}"${cl ? ` class="${cl}"` : ''} title="${n === 2 ? 'batchim (final)' : ''}"><span lang="ko">${j}</span><small>${esc(r)}</small></button>`; }).join('')}</div></div>`).join('')}</div>`;
 }
 function consulta(t, alvo) {
   const ws = t.replace(/[^가-힣ㄱ-ㅣ ]/g, ' ').trim().split(/\s+/).filter(Boolean); if (ws.length > 1 && !FRA.get(ws.join(' '))) return varias(ws);
