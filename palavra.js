@@ -77,7 +77,7 @@ $('#folha').addEventListener('close', () => $('#folha').classList.remove('cons')
 
 /* festa de retalhos ao fechar uma lição */
 function festa(n = 34) {
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  vibra('festa'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const cs = ['#2b4a8f', '#cf3f69', '#f0b429', '#5c7f4c', '#74478a', '#c0402b', '#3b3945'], d = document.createElement('div'); d.className = 'festa'; d.setAttribute('aria-hidden', 'true');
   d.innerHTML = Array.from({ length: n }, () => { const s = 8 + Math.random() * 14; return `<i style="left:${Math.random() * 100}%;width:${s}px;height:${s * (.6 + Math.random() * .8)}px;background:${cs[Math.random() * 7 | 0]};--x:${(Math.random() - .5) * 220}px;--r:${(Math.random() - .5) * 900}deg;animation-delay:${Math.random() * .35}s;animation-duration:${1.6 + Math.random() * 1.2}s"></i>`; }).join('');
   document.body.append(d); setTimeout(() => d.remove(), 3400);

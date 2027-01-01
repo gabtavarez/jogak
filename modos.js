@@ -64,6 +64,7 @@ function painel() {
   ${ouv.length ? `<h3>Ouvido</h3><div class="fases">${ouv.map(o => { const s = S.ouv[o.n], p = Math.round(s.ok / s.n * 100); return `<div><span lang="ko">${esc(o.n)}</span><div class="fp"><i style="width:${p}%;background:${p < 70 ? 'var(--no)' : 'var(--ok)'}"></i></div><span class="sub p">${p}%</span></div>`; }).join('')}</div>` : ''}
   ${tp.length ? `<h3>Simulado TOPIK I</h3><div class="hsim">${tp.map(h => `<div><b>${h.pc}</b><span class="sub p">${new Date(h.t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}</span></div>`).join('')}</div>` : ''}
   ${hl ? `<p class="sub" style="margin-top:14px">${hl} de ${HIST.length} histórias lidas.</p>` : ''}
+  ${conquistasHTML()}
   ${err.length ? `<h3>O que você mais erra</h3><div class="gota" style="justify-content:flex-start">${err.map(k => `<button class="chip" data-v="${esc(k)}">${kp(achaItem(k).ko)} <span class="sub p">${S.srs[k].x}×</span></button>`).join('')}</div>` : ''}</section>`;
 }
 
@@ -94,7 +95,7 @@ function jogoRapido(modo) {
     $$('#ro .op').forEach((b, i) => b.onclick = () => escolhe(o[i], b));
   };
   const escolhe = (x, b) => {
-    if (!vivo || trava) return; const ok = !!x && x.ko === atual.ko; bip(ok);
+    if (!vivo || trava) return; const ok = !!x && x.ko === atual.ko; bip(ok); vibra(ok ? 'ok' : 'erro');
     if (ok) { pts++; seq++; melhor = Math.max(melhor, seq); b.classList.add('ok'); $('#rs').textContent = pts; $('#rs').classList.remove('pop'); void $('#rs').offsetWidth; $('#rs').classList.add('pop'); $('#rc').textContent = seq >= 3 ? `${seq} seguidas` : ''; setTimeout(() => vivo && novaQ(), 160); }
     else { seq = 0; fim -= 3000; erros.push(atual); b?.classList.add('no'); trava = true; $$('#ro .op').forEach(e => { if (e.textContent === resp(atual)) e.classList.add('ok'); }); $('#rc').textContent = x ? 'menos 3 segundos' : 'Tempo esgotado: menos 3 segundos'; $('.rcard').classList.add('erro'); setTimeout(() => { trava = false; $('.rcard')?.classList.remove('erro'); if (vivo) novaQ(); }, 700); }
   };
@@ -109,4 +110,94 @@ function jogoRapido(modo) {
   document.addEventListener('keydown', tecla);
   $('#rx').onclick = () => { fim = Date.now(); };
   novaQ(); tick();
+}
+
+/* ---------- conjugador (aba Caderno > Verbos) ---------- */
+const ADJ_PT = /^(é|estou|está|me sinto|sinto|dói|são|somos)\b/;
+function listaVerbos() { return [...verbos().entries()].map(([d, w]) => ({ d, pt: w.pt.replace(/\s*\([^)]*\)/, ''), adj: ADJ_PT.test(w.pt) })).sort((a, b) => a.d.localeCompare(b.d, 'ko')); }
+let verboAtual = '';
+function conjugador(L) {
+  const vs = listaVerbos();
+  L.innerHTML = `<div class="busca" style="max-width:520px"><input type="text" id="vb" lang="ko" autocomplete="off" placeholder="Um verbo no dicionário, como 가다" aria-label="Verbo em coreano" value="${esc(verboAtual)}"><button class="btn d s" id="vbg">Conjugar</button></div><div id="vbr"></div><h3 style="margin:26px 0 10px">Verbos do curso</h3><div class="gota" style="justify-content:flex-start">${vs.map(v => `<button class="chip" data-vb="${esc(v.d)}">${kp(v.d)} <span class="sub p">${esc(v.pt.split(/[;,]/)[0])}</span></button>`).join('')}</div>`;
+  const ir = (d, adjForce) => {
+    d = d.trim().replace(/\s/g, ''); const R = $('#vbr');
+    if (!/^[가-힣]+다$/.test(d) || d.length < 2) { R.innerHTML = '<p class="sub" style="margin-top:12px">Escreva o verbo na forma de dicionário, terminando em 다. Exemplo: 먹다, 공부하다.</p>'; return; }
+    if (d === '이다' || d.endsWith('이다') && !verbos().has(d)) { R.innerHTML = '<p class="sub" style="margin-top:12px">이다 (ser) tem regras próprias: 이에요/예요, 이었어요/였어요. Veja a lição "Eu sou o...".</p>'; return; }
+    verboAtual = d; const v = vs.find(x => x.d === d), adj = adjForce ?? v?.adj ?? false, F = CONJ.tudo(d, adj), tp = CONJ.tipo(d.slice(0, -1));
+    const irr = { b: 'Irregular em ㅂ: o ㅂ vira 우 antes de vogal.', d: 'Irregular em ㄷ: o ㄷ vira ㄹ antes de vogal.', s: 'Irregular em ㅅ: o ㅅ cai antes de vogal.', h: 'Irregular em ㅎ: o ㅎ cai e a vogal muda.', reu: 'Irregular em 르: vira ㄹ라 ou ㄹ러.', eu: 'O ㅡ do fim cai antes de 아/어.', l: 'Termina em ㄹ: ele cai antes de ㄴ, ㅂ e 세요.', ha: 'Verbo com 하다: vira 해.' }[tp];
+    R.innerHTML = `<div class="vhd"><div><h2 lang="ko">${esc(d)}</h2><p class="sub">${v ? esc(v.pt) + '.' : 'Fora do curso: confira o significado no dicionário.'}${irr ? '<br>' + esc(irr) : ''}</p></div><div class="chips" style="margin:0"><button class="chip${adj ? '' : ' on'}" data-tp="0" aria-pressed="${!adj}">Verbo</button><button class="chip${adj ? ' on' : ''}" data-tp="1" aria-pressed="${adj}">Adjetivo</button></div></div><div class="pal vconj">${F.map(([n, f, e]) => `<div class="vl"><div class="m"><span class="sub p">${esc(n)}</span>${ko(f, 'span', 'k')}<span class="sub p">${S.cfg.rom ? esc(H.roman(f)) + ' · ' : ''}${esc(e)}</span></div>${bsom(f, 'p')}</div>`).join('')}</div>`;
+    $$('[data-tp]', R).forEach(b => b.onclick = () => ir(d, b.dataset.tp === '1'));
+    S.conjN = (S.conjN || 0) + 1; salva(); checaConquistas();
+  };
+  $('#vbg').onclick = () => ir($('#vb').value); $('#vb').onkeydown = e => { if (e.key === 'Enter') ir(e.target.value); };
+  $$('[data-vb]', L).forEach(b => b.onclick = () => { $('#vb').value = b.dataset.vb; ir(b.dataset.vb); $('#vbr').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  if (verboAtual) ir(verboAtual);
+}
+
+/* ---------- revisão rápida em cartões ---------- */
+function cartoes(ks) {
+  ks = ks.filter(achaItem).slice(0, 20); if (!ks.length) return avisa('Ainda não há palavras para revisar. Faça uma lição primeiro.');
+  scrollTo(0, 0); M.dataset.d = proxima()?.f.id || 'hangul'; let i = 0, lemb = 0, virado = false;
+  M.innerHTML = `<div class="cards"><div class="rt"><button class="lk" id="cx">Sair</button><div class="rbar"><i></i></div><b id="cn"></b></div><div class="pilha"><div class="cartao" tabindex="0" aria-live="polite"></div></div><p class="sub p" style="text-align:center" id="cdica">Toque para virar. Arraste para a direita se lembrou, para a esquerda se não.</p><div class="chips" style="justify-content:center"><button class="btn l" id="cno">Não lembrei</button><button class="btn d" id="cok">Lembrei</button></div></div>`;
+  const C = $('.cartao', M), pinta = () => {
+    const k = ks[i], it = achaItem(k); virado = false; C.className = 'cartao entra'; C.style.transform = '';
+    C.innerHTML = `<div class="fr">${ko(it.ko, 'div', 'ko')}<span class="sub p">${k[0] === 'j' ? 'letra' : k[0] === 's' ? 'frase' : 'palavra'}</span></div><div class="vs"><div lang="ko" class="ko2">${esc(it.ko)}</div><p class="sub">${k[0] === 'j' ? esc(it.r) : esc(H.roman(it.ko))}</p><p class="pt">${esc(k[0] === 'j' ? it.h : it.pt)}</p></div>`;
+    $('#cn').textContent = `${i + 1}/${ks.length}`; $('.rbar i', M).style.width = i / ks.length * 100 + '%';
+  };
+  const vira = () => { if (virado) return; virado = true; C.classList.add('virado'); vibra('toque'); diz(achaItem(ks[i]).ko); };
+  const vai = ok => { nota(ks[i], ok); if (ok) lemb++; dia().n++; if (ok) dia().ok = (dia().ok || 0) + 1; S.cartN = (S.cartN || 0) + 1; vibra(ok ? 'ok' : 'erro'); C.classList.add(ok ? 'sai-d' : 'sai-e'); salva(); setTimeout(() => { if (++i < ks.length) pinta(); else fimC(); }, 260); };
+  const fimC = () => { checaConquistas(); const r = vencidos().length; M.innerHTML = `<div class="rap fimr"><p class="sub">Revisão em cartões</p><strong class="rnum">${lemb}/${ks.length}</strong><p>${lemb === ks.length ? 'Lembrou de tudo!' : 'Os que você não lembrou voltam amanhã.'}</p><div class="chips" style="justify-content:center">${r ? `<button class="btn d" id="cm">Mais ${Math.min(20, r)} cartões</button>` : ''}<button class="lk" id="cv">Voltar</button></div></div>`; if (lemb === ks.length) festa(); $('#cm')?.addEventListener('click', () => cartoes(vencidos())); $('#cv').onclick = () => { M.innerHTML = ''; vaiPara('revisar'); }; };
+  let x0 = null, dx = 0;
+  C.onpointerdown = e => { x0 = e.clientX; dx = 0; C.setPointerCapture?.(e.pointerId); C.style.transition = 'none'; };
+  C.onpointermove = e => { if (x0 == null) return; dx = e.clientX - x0; C.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; C.classList.toggle('qd', dx > 60); C.classList.toggle('qe', dx < -60); };
+  C.onpointerup = C.onpointercancel = () => { if (x0 == null) return; x0 = null; C.style.transition = ''; C.classList.remove('qd', 'qe'); if (Math.abs(dx) > 90) vai(dx > 0); else { C.style.transform = ''; if (Math.abs(dx) < 8) vira(); } };
+  C.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); vira(); } else if (e.key === 'ArrowRight') vai(true); else if (e.key === 'ArrowLeft') vai(false); };
+  $('#cok').onclick = () => vai(true); $('#cno').onclick = () => vai(false); $('#cx').onclick = () => { M.innerHTML = ''; vaiPara('revisar'); };
+  pinta(); C.focus({ preventScroll: true });
+}
+
+/* ---------- conquistas e meta da semana ---------- */
+const segunda = (d = new Date()) => { const t = new Date(d); t.setDate(t.getDate() - (t.getDay() + 6) % 7); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const diasSemana = () => { const dow = (new Date().getDay() + 6) % 7; let n = 0; for (let i = 0; i <= dow; i++) if (S.dias[hoje(i - dow)]?.n) n++; return n; };
+const META_SEM = 5;
+function seguidos() { let n = 0, i = S.dias[hoje()]?.n ? 0 : -1; while (S.dias[hoje(i)]?.n) { n++; i--; } return n; }
+const CONQ = [
+  ['l1', '첫', 'Primeiro retalho', 'Terminar a primeira lição', s => nLic() >= 1],
+  ['l10', '열', '10 lições', 'Terminar 10 lições', s => nLic() >= 10],
+  ['l30', '삼', '30 lições', 'Terminar 30 lições', s => nLic() >= 30],
+  ['f1', '판', 'Fase completa', 'Completar uma fase inteira', s => FASES.some(f => f.ls.every(l => s.done[l.id]))],
+  ['lall', '완', 'Jogakbo completo', 'Terminar todas as lições', s => nLic() >= LIC.length],
+  ['w50', '말', '50 palavras', 'Aprender 50 palavras', s => nW() >= 50],
+  ['w150', '백', '150 palavras', 'Aprender 150 palavras', s => nW() >= 150],
+  ['w400', '천', '400 palavras', 'Aprender 400 palavras', s => nW() >= 400],
+  ['d3', '불', '3 dias seguidos', 'Estudar 3 dias seguidos', s => seguidos() >= 3],
+  ['d7', '주', '7 dias seguidos', 'Estudar uma semana sem falhar', s => seguidos() >= 7],
+  ['d30', '달', '30 dias seguidos', 'Um mês inteiro sem falhar', s => seguidos() >= 30],
+  ['sem', '목', 'Meta da semana', `Estudar ${META_SEM} dias numa semana`, s => diasSemana() >= META_SEM || Object.keys(s.semOk || {}).length > 0],
+  ['h1', '책', 'Primeira história', 'Responder as perguntas de uma história', s => Object.keys(s.hist || {}).length >= 1],
+  ['hall', '글', 'Leitor', `Ler as ${HIST.length} histórias`, s => Object.keys(s.hist || {}).length >= HIST.length],
+  ['o80', '귀', 'Ouvido afiado', '80% num par de sons, com 12 tentativas ou mais', s => Object.values(s.ouv || {}).some(o => o.n >= 12 && o.ok / o.n >= .8)],
+  ['t60', '시', 'Simulado 60', 'Tirar 60 ou mais no simulado', s => (s.topik || []).some(t => t.pc >= 60)],
+  ['t80', '합', 'Simulado 80', 'Tirar 80 ou mais no simulado', s => (s.topik || []).some(t => t.pc >= 80)],
+  ['rap20', '빨', 'Rápido', '20 acertos no teste de rapidez', s => Object.values(s.rap || {}).some(n => n >= 20)],
+  ['c50', '카', '50 cartões', 'Revisar 50 cartões', s => (s.cartN || 0) >= 50],
+  ['v10', '동', 'Conjugador', 'Conjugar 10 verbos', s => (s.conjN || 0) >= 10]
+];
+const nLic = () => LIC.filter(l => S.done[l.id]).length, nW = () => Object.keys(S.srs).filter(k => k[0] === 'w').length;
+let conqFila = false;
+function checaConquistas() {
+  S.conq ||= {}; if (diasSemana() >= META_SEM) (S.semOk ||= {})[segunda()] = 1;
+  const novas = CONQ.filter(c => !S.conq[c[0]] && c[4](S)); if (!novas.length) return;
+  novas.forEach(c => S.conq[c[0]] = Date.now()); salva();
+  if (conqFila) return; conqFila = true;
+  setTimeout(() => { conqFila = false; const c = novas[0]; selo(c, novas.length - 1); }, ses ? 0 : 400);
+}
+function selo(c, mais) { /* aviso grande de conquista */
+  const d = document.createElement('div'); d.className = 'selo'; d.setAttribute('role', 'status');
+  d.innerHTML = `<div class="sg">${glifo(c[1], 1, 10)}</div><div><span class="sub p">Conquista</span><b>${esc(c[2])}</b><span class="sub p">${esc(c[3])}${mais ? ` e mais ${mais}` : ''}</span></div>`;
+  document.body.append(d); festa(26); setTimeout(() => d.classList.add('sai'), 3400); setTimeout(() => d.remove(), 3900); d.onclick = () => d.remove();
+}
+function conquistasHTML() {
+  S.conq ||= {}; const n = Object.keys(S.conq).length;
+  return `<h3>Conquistas <span class="sub p">${n} de ${CONQ.length}</span></h3><div class="cq">${CONQ.map(c => `<div class="${S.conq[c[0]] ? 'ok' : ''}" title="${esc(c[3])}"><span class="sg">${glifo(c[1], 0, 10)}</span><b>${esc(c[2])}</b><span class="sub p">${S.conq[c[0]] ? new Date(S.conq[c[0]]).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }) : esc(c[3])}</span></div>`).join('')}</div>`;
 }

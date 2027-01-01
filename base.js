@@ -46,7 +46,7 @@ const LIC = FASES.flatMap(f => f.ls);
 const achaItem = k => k[0] === 'j' ? LET.get(k.slice(2)) : k[0] === 'w' ? PAL.get(k.slice(2)) || (S.extra[k.slice(2)] && { ko: k.slice(2), pt: S.extra[k.slice(2)], extra: 1 }) : FRA.get(k.slice(2));
 
 /* ---------- progresso ---------- */
-const VAZIO = () => ({ v: 1, done: {}, srs: {}, dias: {}, extra: {}, cfg: { rom: true, fala: true, voz: 1, meta: 10, t: 0 }, zerou: 0, boas: 0 });
+const VAZIO = () => ({ v: 1, done: {}, srs: {}, dias: {}, extra: {}, cfg: { rom: true, fala: true, voz: 1, meta: 10, t: 0, vib: 1 }, zerou: 0, boas: 0 });
 let S = VAZIO(), nuvem = null, nuvemOk = false;
 const CH = 'jogak';
 function junta(a, b) { /* une dois aparelhos sem perder nada */
@@ -54,13 +54,14 @@ function junta(a, b) { /* une dois aparelhos sem perder nada */
   if ((b.zerou || 0) > (a.zerou || 0)) return { ...VAZIO(), ...b }; if ((a.zerou || 0) > (b.zerou || 0)) return a;
   const o = { ...VAZIO(), ...a, done: { ...b.done, ...a.done }, srs: { ...b.srs }, dias: { ...b.dias }, extra: { ...b.extra, ...a.extra }, cfg: (b.cfg?.t || 0) > (a.cfg.t || 0) ? { ...a.cfg, ...b.cfg } : a.cfg };
   for (const k in a.srs) if (!o.srs[k] || a.srs[k].u >= o.srs[k].u) o.srs[k] = a.srs[k];
-  o.boas = Math.max(a.boas || 0, b.boas || 0); o.hist = { ...(b.hist || {}), ...(a.hist || {}) }; o.ouv = (a.ouv && Object.keys(a.ouv).length >= Object.keys(b.ouv || {}).length) ? a.ouv : b.ouv || a.ouv || {}; o.rap = { ...(b.rap || {}) }; for (const k in a.rap || {}) o.rap[k] = Math.max(a.rap[k], o.rap[k] || 0); o.topik = (a.topik || []).length >= (b.topik || []).length ? a.topik || [] : b.topik; o.importVisto = a.importVisto || b.importVisto || 0; o.dicaPw = Math.max(a.dicaPw || 0, b.dicaPw || 0); o.ultimo = a.ultimo || b.ultimo || '';
+  o.boas = Math.max(a.boas || 0, b.boas || 0); o.conq = { ...(b.conq || {}), ...(a.conq || {}) }; o.semOk = { ...(b.semOk || {}), ...(a.semOk || {}) }; o.cartN = Math.max(a.cartN || 0, b.cartN || 0); o.conjN = Math.max(a.conjN || 0, b.conjN || 0); o.hist = { ...(b.hist || {}), ...(a.hist || {}) }; o.ouv = (a.ouv && Object.keys(a.ouv).length >= Object.keys(b.ouv || {}).length) ? a.ouv : b.ouv || a.ouv || {}; o.rap = { ...(b.rap || {}) }; for (const k in a.rap || {}) o.rap[k] = Math.max(a.rap[k], o.rap[k] || 0); o.topik = (a.topik || []).length >= (b.topik || []).length ? a.topik || [] : b.topik; o.importVisto = a.importVisto || b.importVisto || 0; o.dicaPw = Math.max(a.dicaPw || 0, b.dicaPw || 0); o.ultimo = a.ultimo || b.ultimo || '';
   o.meio = { ...(b.meio || {}) }; for (const k in a.meio || {}) if (!o.meio[k] || a.meio[k].t >= o.meio[k].t) o.meio[k] = a.meio[k];
   for (const k in o.meio) if (o.done[k] && o.done[k].t > o.meio[k].t) delete o.meio[k];
   for (const k in a.dias) { const x = a.dias[k], y = o.dias[k]; o.dias[k] = y ? { s: Math.max(x.s, y.s), n: Math.max(x.n, y.n), ok: Math.max(x.ok || 0, y.ok || 0) } : x; }
   return o;
 }
 try { S = junta(S, JSON.parse(localStorage.getItem(CH))); } catch { }
+if (S.cfg.vib === undefined) S.cfg.vib = 1;
 let grava = 0, gravando = null;
 function salva() {
   try { localStorage.setItem(CH, JSON.stringify(S)); } catch { }
@@ -150,6 +151,13 @@ function escuta(parcial) { /* devolve {fim: Promise<[textos]>, para()} ; precisa
   return { fim, para: () => para() };
 }
 
+/* vibração: Vibration API no Android; no iPhone (iOS 18+) um interruptor nativo escondido dá o toque */
+const vibra = (() => { let lab; const P = { toque: 8, leve: 14, ok: 22, erro: [30, 70, 30], festa: [25, 50, 25, 50, 70] };
+  return t => { if (S.cfg.vib === 0) return; try {
+    if (navigator.vibrate) { navigator.vibrate(P[t] || 10); return; }
+    if (!lab) { lab = document.createElement('label'); lab.setAttribute('aria-hidden', 'true'); lab.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; lab.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(lab); }
+    const n = t === 'festa' ? 3 : t === 'erro' ? 2 : 1; for (let i = 0; i < n; i++) setTimeout(() => lab.click(), i * 110);
+  } catch { } }; })();
 let avT; function avisa(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('v'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('v'), 4200); }
 
 /* ---------- o que só existe dentro do Claude: nuvem, ditado, voz, conversa ---------- */
