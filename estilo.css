@@ -275,3 +275,4 @@ body.sess nav{z-index:30}
 #rg.letras{width:130px;color:var(--dt)}#rg.palavras{font-size:clamp(40px,11vw,60px);line-height:1.15;text-align:center}
 #ro .op{min-height:70px;font-size:18px}#rc{min-height:1.5em}#rx{align-self:center}
 .fimr{text-align:center;align-items:center}.rnum{font-size:88px;line-height:1;color:var(--dt)}.fimr .chw{width:100%}.fimr h3{margin-top:10px}
+.rcard{position:relative;overflow:hidden}.qt{position:absolute;left:0;right:0;top:0;height:6px;background:color-mix(in srgb,var(--d) 20%,transparent)}.qt i{display:block;height:100%;background:var(--d)}.qt.pouco i{background:var(--no)}

@@ -68,21 +68,25 @@ function painel() {
 }
 
 /* ---------- teste de rapidez: 60 segundos, letras ou palavras ---------- */
+let ACs; function bip(ok) { /* som curto de acerto (duas notas subindo) ou de erro (zumbido grave) */
+  try { ACs ||= new (window.AudioContext || window.webkitAudioContext)(); if (ACs.state === 'suspended') ACs.resume(); const t = ACs.currentTime;
+    (ok ? [880, 1320] : [196, 147]).forEach((f, i) => { const o = ACs.createOscillator(), g = ACs.createGain(), t0 = t + i * (ok ? .08 : .11); o.type = ok ? 'sine' : 'square'; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(ok ? .28 : .09, t0 + .01); g.gain.exponentialRampToValueAtTime(.001, t0 + (ok ? .2 : .26)); o.connect(g).connect(ACs.destination); o.start(t0); o.stop(t0 + .3); }); } catch { }
+}
 function rapido() {
   scrollTo(0, 0); M.dataset.d = 'musica'; S.rap ||= {};
   const md = [['letras', '아', 'Letras', 'Vê a letra, toca o som: vogais e consoantes.'], ['palavras', '말', 'Palavras', 'Vê a palavra, toca o significado.']];
-  M.innerHTML = `<div class="hist"><div class="cab"><h1>Teste de rapidez</h1><p class="sub">60 segundos. Acerte o máximo que conseguir. Errar custa 3 segundos.</p></div><div class="hl">${md.map(([k, g, t, d]) => `<button class="hc" data-m="${k}" data-d="${k === 'letras' ? 'hangul' : 'musica'}"><span lang="ko">${g}</span><b>${t}</b><small>${esc(d)}${S.rap[k] ? ` Recorde: ${S.rap[k]}` : ''}</small></button>`).join('')}</div><button class="lk" id="vt">Voltar para os treinos</button></div>`;
+  M.innerHTML = `<div class="hist"><div class="cab"><h1>Teste de rapidez</h1><p class="sub">60 segundos no total e 5 segundos por pergunta. Acerte o máximo que conseguir: errar ou deixar o tempo acabar custa 3 segundos.</p></div><div class="hl">${md.map(([k, g, t, d]) => `<button class="hc" data-m="${k}" data-d="${k === 'letras' ? 'hangul' : 'musica'}"><span lang="ko">${g}</span><b>${t}</b><small>${esc(d)}${S.rap[k] ? ` Recorde: ${S.rap[k]}` : ''}</small></button>`).join('')}</div><button class="lk" id="vt">Voltar para os treinos</button></div>`;
   $('#vt').onclick = volta_; $$('[data-m]', M).forEach(b => b.onclick = () => jogoRapido(b.dataset.m));
 }
 function jogoRapido(modo) {
   scrollTo(0, 0); M.dataset.d = modo === 'letras' ? 'hangul' : 'musica';
   const letras = [...LET.values()], conhec = conhecidas().length >= 20 ? conhecidas() : LIC.slice(0, 20).flatMap(l => l.w), pool = modo === 'letras' ? letras : conhec;
   const txt = x => modo === 'letras' ? x.ko : x.ko, resp = x => modo === 'letras' ? x.r : nu(x.pt);
-  let pts = 0, seq = 0, melhor = 0, fim = Date.now() + 60000, atual, vivo = true, erros = [], trava = false, raf;
-  M.innerHTML = `<div class="rap"><div class="rt"><div class="rbar"><i></i></div><b id="rs">0</b></div><div class="rcard"><div id="rg" lang="ko"></div><p class="sub p" id="rq"></p></div><div class="ops q" id="ro"></div><p class="sub p" style="text-align:center" id="rc"></p><button class="lk" id="rx">Parar</button></div>`;
+  let qFim = 0, pts = 0, seq = 0, melhor = 0, fim = Date.now() + 60000, atual, vivo = true, erros = [], trava = false, raf;
+  M.innerHTML = `<div class="rap"><div class="rt"><div class="rbar"><i></i></div><b id="rs">0</b></div><div class="rcard"><div class="qt"><i></i></div><div id="rg" lang="ko"></div><p class="sub p" id="rq"></p></div><div class="ops q" id="ro"></div><p class="sub p" style="text-align:center" id="rc"></p><button class="lk" id="rx">Parar</button></div>`;
   const novaQ = () => {
     let a; do a = pega(pool, 1)[0]; while (atual && a.ko === atual.ko && pool.length > 1);
-    atual = a; const vistos = new Set([resp(a)]), ops = [a];
+    atual = a; qFim = Date.now() + 5000; const vistos = new Set([resp(a)]), ops = [a];
     for (const x of mix(pool)) { if (ops.length === 4) break; const r = resp(x); if (vistos.has(r)) continue; vistos.add(r); ops.push(x); }
     const o = mix(ops); $('#rg').innerHTML = modo === 'letras' ? glifo(a.ko, 0, 9) : esc(a.ko); $('#rg').className = modo;
     $('#rq').textContent = modo === 'letras' ? (H.isV(a.ko) ? 'vogal' : 'consoante') : '';
@@ -90,11 +94,11 @@ function jogoRapido(modo) {
     $$('#ro .op').forEach((b, i) => b.onclick = () => escolhe(o[i], b));
   };
   const escolhe = (x, b) => {
-    if (!vivo || trava) return; const ok = x.ko === atual.ko;
+    if (!vivo || trava) return; const ok = !!x && x.ko === atual.ko; bip(ok);
     if (ok) { pts++; seq++; melhor = Math.max(melhor, seq); b.classList.add('ok'); $('#rs').textContent = pts; $('#rs').classList.remove('pop'); void $('#rs').offsetWidth; $('#rs').classList.add('pop'); $('#rc').textContent = seq >= 3 ? `${seq} seguidas` : ''; setTimeout(() => vivo && novaQ(), 160); }
-    else { seq = 0; fim -= 3000; erros.push(atual); b.classList.add('no'); trava = true; $$('#ro .op').forEach(e => { if (e.textContent === resp(atual)) e.classList.add('ok'); }); $('#rc').textContent = 'menos 3 segundos'; $('.rcard').classList.add('erro'); setTimeout(() => { trava = false; $('.rcard')?.classList.remove('erro'); if (vivo) novaQ(); }, 700); }
+    else { seq = 0; fim -= 3000; erros.push(atual); b?.classList.add('no'); trava = true; $$('#ro .op').forEach(e => { if (e.textContent === resp(atual)) e.classList.add('ok'); }); $('#rc').textContent = x ? 'menos 3 segundos' : 'Tempo esgotado: menos 3 segundos'; $('.rcard').classList.add('erro'); setTimeout(() => { trava = false; $('.rcard')?.classList.remove('erro'); if (vivo) novaQ(); }, 700); }
   };
-  const tick = () => { if (!vivo || !$('.rap')) return; const r = Math.max(0, fim - Date.now()); $('.rbar i').style.width = r / 600 + '%'; $('.rbar').classList.toggle('pouco', r < 10000); if (r <= 0) return acaba(); raf = requestAnimationFrame(tick); };
+  const tick = () => { if (!vivo || !$('.rap')) return; const r = Math.max(0, fim - Date.now()); $('.rbar i').style.width = r / 600 + '%'; $('.rbar').classList.toggle('pouco', r < 10000); if (r <= 0) return acaba(); if (!trava) { const q = Math.max(0, qFim - Date.now()); $('.qt i').style.width = q / 50 + '%'; $('.qt').classList.toggle('pouco', q < 2000); if (q <= 0) escolhe(null, null); } raf = requestAnimationFrame(tick); };
   const acaba = () => {
     vivo = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', tecla); S.rap ||= {}; const rec = pts > (S.rap[modo] || 0); if (rec) S.rap[modo] = pts; dia().n += pts + erros.length; salva(); if (rec && pts) festa();
     const er = [...new Map(erros.map(e => [e.ko, e])).values()].slice(0, 12);
