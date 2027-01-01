@@ -240,3 +240,4 @@ dialog[open]{animation:entra .28s cubic-bezier(.2,.9,.3,1)}dialog[open]::backdro
 #palco .topo #volta{margin-left:-16px}#palco .topo #volta:disabled{opacity:.25}
 .nv2{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--linha);padding-top:12px}.nv2 .lk{display:flex;align-items:center;gap:6px;text-decoration:none;font-size:15px}.nv2 .lk svg{width:18px;height:18px}
 .mleit{align-self:flex-start;margin-top:-10px;min-height:36px}.leit{font-size:17px;margin-top:-10px;animation:entra .25s}
+.dicab{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--dt)}.dicab svg{width:20px;height:20px}
