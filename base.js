@@ -93,7 +93,7 @@ const conhecidas = () => [...PAL.values()].filter(w => S.srs['w:' + w.ko]);
 
 /* ---------- áudio ---------- */
 let IDX = null; const PACK = {}, CLIP = new Map(); let AC, toc, fala = null, vez = 0;
-const AUDV = 2;
+const AUDV = 3;
 fetch('audio/indice.json?v=' + AUDV).then(r => r.json()).then(j => { IDX = j; const l = proxima(); if (l) setTimeout(() => prepara((l.w[0] || {}).ko), 800); if (l?.f.id === 'hangul') setTimeout(() => prepara('아'), 1200); }).catch(() => { });
 const el = new Audio(); el.preload = 'auto';
 function wav(b, o, d) {
