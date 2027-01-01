@@ -93,7 +93,8 @@ const conhecidas = () => [...PAL.values()].filter(w => S.srs['w:' + w.ko]);
 
 /* ---------- áudio ---------- */
 let IDX = null; const PACK = {}, CLIP = new Map(); let AC, toc, fala = null, vez = 0;
-fetch('audio/indice.json').then(r => r.json()).then(j => { IDX = j; const l = proxima(); if (l) setTimeout(() => prepara((l.w[0] || {}).ko), 800); if (l?.f.id === 'hangul') setTimeout(() => prepara('아'), 1200); }).catch(() => { });
+const AUDV = 2;
+fetch('audio/indice.json?v=' + AUDV).then(r => r.json()).then(j => { IDX = j; const l = proxima(); if (l) setTimeout(() => prepara((l.w[0] || {}).ko), 800); if (l?.f.id === 'hangul') setTimeout(() => prepara('아'), 1200); }).catch(() => { });
 const el = new Audio(); el.preload = 'auto';
 function wav(b, o, d) {
   const r = b.sampleRate, a = Math.max(0, o * r | 0), c = b.getChannelData(0).subarray(a, Math.min(b.length, a + d * r | 0)), v = new DataView(new ArrayBuffer(44 + c.length * 2));
@@ -104,7 +105,7 @@ function wav(b, o, d) {
 }
 async function clipe(txt) {
   if (CLIP.has(txt)) return CLIP.get(txt); const e = IDX?.[txt]; if (!e) return null;
-  PACK[e[0]] ||= fetch('audio/' + e[0] + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => (AC ||= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000)).decodeAudioData(b)).catch(x => { delete PACK[e[0]]; throw x; });
+  PACK[e[0]] ||= fetch('audio/' + e[0] + '.mp3?v=' + AUDV).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => (AC ||= new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000)).decodeAudioData(b)).catch(x => { delete PACK[e[0]]; throw x; });
   const u = wav(await PACK[e[0]], e[1], e[2]); CLIP.set(txt, u); return u;
 }
 const prepara = t => clipe(t).catch(() => { });
