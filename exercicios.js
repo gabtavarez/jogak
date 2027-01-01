@@ -46,8 +46,8 @@ E.monta = (p, api) => { /* frase com blocos */
 };
 E.lacuna = (p, api) => {
   const ops = mix([p.s.gap, ...p.s.op]); let s = null; const [a, b] = p.s.raw.split(/\[.+?\]/); return {
-    html: `<h2>Complete a frase</h2><p class="frase" lang="ko">${esc(a)}<u>&nbsp;</u>${esc(b)}</p><p class="sub" style="font-size:18px">${esc(p.s.pt)}</p><div class="ops">${ops.map(o => `<button class="op" lang="ko">${esc(o)}</button>`).join('')}</div>`,
-    monta: r => $$('.op', r).forEach(o => o.onclick = () => { $$('.op', r).forEach(x => x.classList.toggle('sel', x === o)); s = o.textContent; $('u', r).textContent = s; api.pronto(true); }),
+    html: `<h2>Complete a frase</h2><p class="frase" lang="ko">${esc(a)}<u>&nbsp;</u>${esc(b)}</p><button class="lk p mleit" aria-expanded="${!!S.cfg.leit}">${S.cfg.leit ? 'Ocultar leitura' : 'Mostrar leitura'}</button><p class="sub leit"${S.cfg.leit ? '' : ' hidden'}>${esc(H.roman(a.trim()))} ___ ${esc(H.roman(b.trim()))}</p><p class="sub" style="font-size:18px">${esc(p.s.pt)}</p><div class="ops">${ops.map(o => `<button class="op" lang="ko">${esc(o)}</button>`).join('')}</div>`,
+    monta: r => { $('.mleit', r).onclick = e => { S.cfg.leit = S.cfg.leit ? 0 : 1; S.cfg.t = Date.now(); salva(); $('.leit', r).hidden = !S.cfg.leit; e.target.textContent = S.cfg.leit ? 'Ocultar leitura' : 'Mostrar leitura'; e.target.setAttribute('aria-expanded', !!S.cfg.leit); }; $$('.op', r).forEach(o => o.onclick = () => { $$('.op', r).forEach(x => x.classList.toggle('sel', x === o)); s = o.textContent; $('u', r).textContent = s; $('.leit', r).textContent = H.roman(p.s.raw.replace(/\[.+?\]/, s)); api.pronto(true); }); },
     tecla: (k, r) => $$('.op', r)[+k - 1]?.click(),
     confere: r => { $$('.op', r).forEach(o => { o.disabled = true; o.classList.remove('sel'); if (o.textContent === p.s.gap) o.classList.add('ok'); else if (o.textContent === s) o.classList.add('no'); }); return { ok: s === p.s.gap, resp: p.s, toca: p.s.ko }; }
   };
