@@ -3,6 +3,7 @@ const sn = r => S.cfg.rom ? `<span class="sub p">${esc(r)}</span>` : '';
 function leitura(t) { /* pronúncia real + romanização */
   const p = H.say(t); return `<p class="sub">${p !== t ? `fala-se ${kp('[' + p + ']')} ` : ''}${S.cfg.rom ? esc(H.roman(t)) : ''}</p>`;
 }
+const rr = t => S.cfg.rom ? `<small class="rr">${esc(H.roman(t))}</small>` : '';
 const E = {}; /* cada exercício: (passo, api) => {html, monta(root), confere()} */
 
 E.gram = p => ({ livre: 1, bt: 'Entendi', html: `<h2>${rico(p.g.t)}</h2><div class="gram">${p.g.p.map(x => `<p>${rico(x)}</p>`).join('')}</div>${S.dicaPw ? '' : '<p class="dica">Toque em qualquer palavra coreana sublinhada para ver o significado e como se escreve.</p>'}`, monta: () => { if (!S.dicaPw) { S.dicaPw = 1; salva(); } } });
@@ -16,7 +17,7 @@ E.nova = p => ({
 /* múltipla escolha: p.q enunciado html, p.ops [{t,ko}], p.c índice certo */
 E.escolhe = (p, api) => {
   let s = -1; return {
-    html: `<h2>${p.titulo}</h2>${p.q || ''}<div class="ops${p.q4 ? ' q' : ''}">${p.ops.map((o, i) => `<button class="op" data-i="${i}"${o.ko ? ' lang="ko"' : ''}>${esc(o.t)}</button>`).join('')}</div>`,
+    html: `<h2>${p.titulo}</h2>${p.q || ''}<div class="ops${p.q4 ? ' q' : ''}">${p.ops.map((o, i) => `<button class="op" data-i="${i}"${o.ko ? ' lang="ko"' : ''}>${esc(o.t)}${o.ko && !(p.k || '').startsWith('j:') ? rr(o.t) : ''}</button>`).join('')}</div>`,
     monta: r => { if (p.toca) diz(p.toca); $$('.op', r).forEach(b => b.onclick = () => { $$('.op', r).forEach(x => x.classList.toggle('sel', x === b)); s = +b.dataset.i; if (p.ops[s].ko && !p.toca) diz(p.ops[s].t); api.pronto(true); }); },
     dica: r => { const w = $$('.op:not(.foi):not(.sel)', r).filter(o => +o.dataset.i !== p.c); if (!w.length) return avisa('Sobrou só a certa e as que você escolheu.'); const o = pega(w, 1)[0]; o.classList.add('foi'); o.disabled = true; },
     tecla: (k, r) => { if (+k >= 1 && +k <= p.ops.length) $$('.op', r)[+k - 1].click(); },
@@ -49,11 +50,11 @@ E.monta = (p, api) => { /* frase com blocos */
 };
 E.lacuna = (p, api) => {
   const ops = mix([p.s.gap, ...p.s.op]); let s = null; const [a, b] = p.s.raw.split(/\[.+?\]/); return {
-    html: `<h2>Complete a frase</h2><p class="frase" lang="ko">${esc(a)}<u>&nbsp;</u>${esc(b)}</p><button class="lk p mleit" aria-expanded="${!!S.cfg.leit}">${S.cfg.leit ? 'Ocultar leitura' : 'Mostrar leitura'}</button><p class="sub leit"${S.cfg.leit ? '' : ' hidden'}>${esc(H.roman(a.trim()))} ___ ${esc(H.roman(b.trim()))}</p><p class="sub" style="font-size:18px">${esc(p.s.pt)}</p><div class="ops">${ops.map(o => `<button class="op" lang="ko">${esc(o)}</button>`).join('')}</div>`,
-    monta: r => { $('.mleit', r).onclick = e => { S.cfg.leit = S.cfg.leit ? 0 : 1; S.cfg.t = Date.now(); salva(); $('.leit', r).hidden = !S.cfg.leit; e.target.textContent = S.cfg.leit ? 'Ocultar leitura' : 'Mostrar leitura'; e.target.setAttribute('aria-expanded', !!S.cfg.leit); }; $$('.op', r).forEach(o => o.onclick = () => { $$('.op', r).forEach(x => x.classList.toggle('sel', x === o)); s = o.textContent; $('u', r).textContent = s; $('.leit', r).textContent = H.roman(p.s.raw.replace(/\[.+?\]/, s)); api.pronto(true); }); },
+    html: `<h2>Complete a frase</h2><p class="frase" lang="ko">${esc(a)}<u>&nbsp;</u>${esc(b)}</p><button class="lk p mleit" aria-expanded="${!!S.cfg.leit}">${S.cfg.leit ? 'Ocultar leitura' : 'Mostrar leitura'}</button><p class="sub leit"${S.cfg.leit ? '' : ' hidden'}>${esc(H.roman(a.trim()))} ___ ${esc(H.roman(b.trim()))}</p><p class="sub" style="font-size:18px">${esc(p.s.pt)}</p><div class="ops">${ops.map(o => `<button class="op" lang="ko" data-v="${esc(o)}">${esc(o)}${rr(o)}</button>`).join('')}</div>`,
+    monta: r => { $('.mleit', r).onclick = e => { S.cfg.leit = S.cfg.leit ? 0 : 1; S.cfg.t = Date.now(); salva(); $('.leit', r).hidden = !S.cfg.leit; e.target.textContent = S.cfg.leit ? 'Ocultar leitura' : 'Mostrar leitura'; e.target.setAttribute('aria-expanded', !!S.cfg.leit); }; $$('.op', r).forEach(o => o.onclick = () => { $$('.op', r).forEach(x => x.classList.toggle('sel', x === o)); s = o.dataset.v; $('u', r).textContent = s; $('.leit', r).textContent = H.roman(p.s.raw.replace(/\[.+?\]/, s)); api.pronto(true); }); },
     tecla: (k, r) => $$('.op', r)[+k - 1]?.click(),
-    dica: r => { const w = $$('.op:not(.foi):not(.sel)', r).filter(o => o.textContent !== p.s.gap); if (!w.length) return avisa('Sobrou só a certa e as que você escolheu.'); const o = pega(w, 1)[0]; o.classList.add('foi'); o.disabled = true; },
-    confere: r => { $$('.op', r).forEach(o => { o.disabled = true; o.classList.remove('sel'); if (o.textContent === p.s.gap) o.classList.add('ok'); else if (o.textContent === s) o.classList.add('no'); }); return { ok: s === p.s.gap, resp: p.s, toca: p.s.ko }; }
+    dica: r => { const w = $$('.op:not(.foi):not(.sel)', r).filter(o => o.dataset.v !== p.s.gap); if (!w.length) return avisa('Sobrou só a certa e as que você escolheu.'); const o = pega(w, 1)[0]; o.classList.add('foi'); o.disabled = true; },
+    confere: r => { $$('.op', r).forEach(o => { o.disabled = true; o.classList.remove('sel'); if (o.dataset.v === p.s.gap) o.classList.add('ok'); else if (o.dataset.v === s) o.classList.add('no'); }); return { ok: s === p.s.gap, resp: p.s, toca: p.s.ko }; }
   };
 };
 
@@ -198,10 +199,10 @@ function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
   const q = [...o.passos], total = q.length; let n = 0, certos = 0, feitos = 0, atual, ex, t0 = Date.now(), fase = ''; const erro = new Map(), visto = new Set(), feito = new Set();
   if (o.retoma) { ({ n, certos, feitos } = o.retoma); o.retoma.erro.forEach(k => erro.set(k, 1)); }
   const guarda = () => { if (!o.licao) return; S.meio ||= {}; if (fase === 'fim') { delete S.meio[o.licao]; return; } if (!feitos && !o.retoma) return; try { S.meio[o.licao] = { q: JSON.stringify(q, (k, v) => v && typeof v === 'object' && v.l && v.ko ? { $: (LET.get(v.ko) === v ? 'j:' : FRA.get(v.ko) === v ? 's:' : 'w:') + v.ko } : v), n: fase === 'faz' ? n - 1 : n, certos, feitos, erro: [...erro.keys()], t: Date.now() }; } catch { } };
-  const P = $('#palco'); P.hidden = false; P.dataset.d = o.cor; document.body.style.overflow = 'hidden'; $('main').inert = $('nav').inert = true;
+  const P = $('#palco'); P.hidden = false; P.dataset.d = o.cor; document.body.style.overflow = 'hidden'; if (ses) ses.fecha(); $('main').inert = true; document.body.classList.add('sess'); medeNav();
   P.innerHTML = `<div class="topo"><button id="sai" aria-label="Sair">${ico('x')}</button><button id="volta" aria-label="Exercício anterior" disabled>${ico('volta')}</button><div class="barra" role="progressbar" aria-label="Progresso"><i></i></div></div><div class="cena"><div></div></div><div class="rod"><div></div></div>`;
   let seguidas = 0, usouDica = 0; surdo = 0; const R = $('.cena>div', P), B = $('.rod', P), tempo = () => { const s = Math.min(120, (Date.now() - t0) / 1000); dia().s += s | 0; t0 = Date.now(); };
-  const fecha = () => { cala(); ex?.sai?.(); tempo(); guarda(); salva(); P.hidden = true; P.innerHTML = ''; document.body.style.overflow = ''; $('main').inert = $('nav').inert = false; document.removeEventListener('keydown', tecla); ses = null; redesenha(); };
+  const fecha = () => { cala(); ex?.sai?.(); tempo(); guarda(); salva(); P.hidden = true; P.innerHTML = ''; document.body.style.overflow = ''; $('main').inert = false; document.body.classList.remove('sess'); $('#volt')?.remove(); document.removeEventListener('keydown', tecla); ses = null; redesenha(); };
   const rod = (cls, msg, bt, f, pu, fp) => { B.className = 'rod ' + cls; B.firstChild.innerHTML = `<div class="msg">${msg}</div>${pu ? `<button class="lk" id="pu">${pu}</button>` : ''}${bt ? `<button class="btn ${cls ? '' : 'd'}" id="ok"${f ? '' : ' disabled'}>${bt}</button>` : ''}`; if (bt && f) $('#ok', B).onclick = f; if (pu) $('#pu', B).onclick = fp; };
   const api = {
     pronto: v => { if (fase === 'faz') { const b = $('#ok', B); if (b) { b.disabled = !v; b.onclick = ex.livre ? prox : confere; } } },
@@ -213,7 +214,7 @@ function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
     if (k) { if (o.rev) { if (!visto.has(k)) nota(k, r.ok); } else if (!r.ok) erro.set(k, 1); visto.add(k); }
     if (!ja && !r.ok && !r.leve && !atual.re) q.push({ ...atual, re: 1 });
     if (r.toca || (i && !r.ok)) diz(r.toca || i.ko); tempo();
-    rod(r.ok ? 'ok' : 'no', `<b>${r.tit || (r.ok ? pega(['Certo!', 'Isso!', 'Muito bem.', 'Boa!'], 1)[0] : 'Ainda não. Ela volta no fim.')}${r.ok && seguidas >= 3 ? ` <span class="combo">${seguidas} seguidas</span>` : ''}</b>${i ? `<span data-fr="${esc(i.ko)}">${ko(i.ko, 'b')}</span><span class="p">${rico(i.pt)}</span>` : ''}`, 'Continuar', prox); if (r.ok) $('.barra', P).classList.add('brilha'), setTimeout(() => $('.barra', P)?.classList.remove('brilha'), 700); if (matchMedia('(min-width:700px)').matches) $('#ok', B).focus({ preventScroll: true });
+    rod(r.ok ? 'ok' : 'no', `<b>${r.tit || (r.ok ? pega(['Certo!', 'Isso!', 'Muito bem.', 'Boa!'], 1)[0] : 'Ainda não. Ela volta no fim.')}${r.ok && seguidas >= 3 ? ` <span class="combo">${seguidas} seguidas</span>` : ''}</b>${i ? `<span data-fr="${esc(i.ko)}">${ko(i.ko, 'b')}</span>${/[가-힣]/.test(i.ko) ? `<span class="p rdl">${H.say(i.ko) !== i.ko ? kp('[' + H.say(i.ko) + ']') + ' ' : ''}${S.cfg.rom ? esc(H.roman(i.ko)) : ''}</span>` : ''}<span class="p">${rico(i.pt)}</span>` : ''}`, 'Continuar', prox); if (r.ok) $('.barra', P).classList.add('brilha'), setTimeout(() => $('.barra', P)?.classList.remove('brilha'), 700); if (matchMedia('(min-width:700px)').matches) $('#ok', B).focus({ preventScroll: true });
   }
   function volta() { if (n < 2 || fase === 'fim') return; ex?.sai?.(); n -= 2; abre(q[n++]); }
   function prox() { ex?.sai?.(); if (n >= q.length) return termina(); guarda(); salva(); abre(q[n++]); }
@@ -234,12 +235,12 @@ function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
     rod('', '', x.bt || 'Voltar', () => { fecha(); x.vai?.(); }, x.bt2, () => { fecha(); x.vai2?.(); }); x.som && diz(x.som); if (pc >= 60) festa();
   }
   function tecla(e) {
-    if ($('#folha').open) return; if (e.key === 'Enter' && e.target.id !== 'pu' && !e.isComposing && e.target.id !== 'sai') { const b = $('#ok', B); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
+    if ($('#folha').open || P.hidden) return; if (e.key === 'Enter' && e.target.id !== 'pu' && !e.isComposing && e.target.id !== 'sai') { const b = $('#ok', B); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
     else if (e.key === 'Escape') $('#sai', P).click(); else if (fase === 'faz' && e.target.tagName !== 'INPUT') ex.tecla?.(e.key, R);
   }
   document.addEventListener('keydown', tecla); $('#volta', P).onclick = volta;
   $('#sai', P).onclick = () => { if (fase === 'fim' || feitos < 4) return fecha(); folha(`<h2>Sair agora?</h2><p>${o.rev ? 'O que você já revisou fica salvo.' : 'Seu progresso nesta lição fica salvo. Na próxima vez você continua de onde parou.'}</p><div class="sons" style="justify-content:flex-end"><button class="btn l" data-x>Continuar aqui</button><button class="btn" id="simsai">Sair</button></div>`); $('#simsai').onclick = () => { $('#folha').close(); fecha(); }; };
-  ses = { fecha, q, get atual() { return atual; }, get fase() { return fase; }, get ex() { return ex; } }; if (!total) return fecha(); prox();
+  ses = { min: 0, fecha, q, get atual() { return atual; }, get fase() { return fase; }, get ex() { return ex; } }; if (!total) return fecha(); prox();
 }
 function retomada(id) { /* lição salva pela metade, ou null */
   const m = S.meio?.[id]; if (!m) return null; let ruim = 0;

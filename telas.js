@@ -7,12 +7,19 @@ $('#folha').addEventListener('close', () => { cala(); $('#folha').innerHTML = ''
 function nav() {
   const v = vencidos().length;
   $('#nav').innerHTML = `<div class="logo"><span style="width:34px;background:#2b4a8f;color:#fff;border-radius:4px;padding:4px">${glifo('조', 0, 10)}</span>Jogak</div>` + NAV.map(([k, n]) => `<button data-k="${k}" class="${k === tela ? 'on' : ''}${k === 'ajustes' ? ' fim' : ''}"${k === tela ? ' aria-current="page"' : ''}><span class="n">${ico(k)}${k === 'revisar' && v ? `<b>${v > 99 ? '99+' : v}</b>` : ''}</span>${n}</button>`).join('');
-  $$('#nav button').forEach(b => b.onclick = () => { if (location.hash.slice(1) !== b.dataset.k) location.hash = b.dataset.k; else vaiPara(b.dataset.k); });
+  $$('#nav button').forEach(b => b.onclick = () => { if (ses && !ses.min) minimiza(); if (location.hash.slice(1) !== b.dataset.k) location.hash = b.dataset.k; else vaiPara(b.dataset.k); });
 }
 function vaiPara(k) { tela = T[k] ? k : 'trilha'; cala(); redesenha(); scrollTo(0, 0); }
-function redesenha() { if (ses || (M.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) { nav(); return; } if (tela === 'praticar' && $('.chat,.musica', M)) { nav(); return; } M.dataset.d = proxima()?.f.id || 'intermediario'; nav(); T[tela](); }
-addEventListener('hashchange', () => { if (!ses) vaiPara(location.hash.slice(1)); });
+function redesenha() { if ((ses && !ses.min) || (M.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) { nav(); return; } if (tela === 'praticar' && $('.chat,.musica', M)) { nav(); return; } M.dataset.d = proxima()?.f.id || 'intermediario'; nav(); T[tela](); }
+addEventListener('hashchange', () => { if (!ses || ses.min) vaiPara(location.hash.slice(1)); });
 const T = {};
+function medeNav() { const n = $('#nav'); document.documentElement.style.setProperty('--navh', (matchMedia('(max-width:899px)').matches ? n.offsetHeight : 0) + 'px'); }
+addEventListener('resize', medeNav);
+function minimiza() { /* deixa a lição em espera para consultar outra aba */
+  const P = $('#palco'); cala(); ses.min = 1; P.hidden = true; $('main').inert = false; document.body.style.overflow = ''; document.body.classList.remove('sess');
+  const b = document.createElement('button'); b.id = 'volt'; b.className = 'btn d'; b.dataset.d = P.dataset.d; b.innerHTML = ico('volta') + ' Voltar à lição'; document.body.append(b);
+  b.onclick = () => { ses.min = 0; b.remove(); P.hidden = false; $('main').inert = true; document.body.style.overflow = 'hidden'; document.body.classList.add('sess'); medeNav(); };
+}
 
 const SP = [[5, 4, 3], [3, 5, 4], [4, 3, 5]], SM = [4, 2, 3, 3, 2, 4];
 T.trilha = () => {
