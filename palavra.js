@@ -31,7 +31,7 @@ function entende(t) {
 const SOMF = { ㄱ: 'k', ㄴ: 'n', ㄷ: 't', ㄹ: 'l', ㅁ: 'm', ㅂ: 'p', ㅇ: 'ng' }, ENDF = { ㄲ: 'ㄱ', ㅋ: 'ㄱ', ㅅ: 'ㄷ', ㅆ: 'ㄷ', ㅈ: 'ㄷ', ㅊ: 'ㄷ', ㅌ: 'ㄷ', ㅎ: 'ㄷ', ㅍ: 'ㅂ' };
 function somFinal(esc_, fala, prox) { /* som do batchim nesta palavra: igual, muda, some ou passa para a próxima sílaba */
   if (H.CL[esc_]) return '';
-  const base = ENDF[esc_] || esc_; if (!fala) return prox === 'ㅇ' ? 'mudo' : 'liga';
+  const base = ENDF[esc_] || esc_; if (!fala) return prox === 'ㅇ' ? 'mudo' : 'liga → ' + (H.RL[prox] || '');
   const f = ENDF[fala] || fala; return f === base ? SOMF[base] || '' : 'vira ' + (SOMF[f] || f);
 }
 function soletra(t) { /* blocos com traço animado e as letras de cada um */

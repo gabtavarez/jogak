@@ -108,7 +108,9 @@ async function clipe(txt) {
   const u = wav(await PACK[e[0]], e[1], e[2]); CLIP.set(txt, u); return u;
 }
 const prepara = t => clipe(t).catch(() => { });
-const vozKo = () => window.speechSynthesis?.getVoices().find(v => v.lang.replace('_', '-').startsWith('ko'));
+const vozesKo = () => (window.speechSynthesis?.getVoices() || []).filter(v => v.lang.replace('_', '-').toLowerCase().startsWith('ko'));
+const nota_ = v => (/premium/i.test(v.name) ? 4 : /enhanced|aprimorad|melhorad|neural|natural/i.test(v.name) ? 3 : /yuna|google|sunhi|heami/i.test(v.name) ? 2 : 1) - (/siri|grandma|grandpa|eddy|reed|rocko|shelley|flo|sandy/i.test(v.name) ? 3 : 0);
+const vozKo = () => { const vs = vozesKo(); return vs.find(v => v.voiceURI === S.cfg.vozNome) || vs.sort((a, b) => nota_(b) - nota_(a))[0]; };
 function cala() { vez++; el.pause(); window.speechSynthesis?.cancel(); fala?.stop?.(); marca(null); }
 function marca(b) { toc?.classList.remove('toca'); toc = b; b?.classList.add('toca'); }
 /* o iPhone só libera som depois de um toque: toca um silêncio no primeiro */
@@ -117,7 +119,7 @@ async function diz(txt, lento, botao, soGravado) {
   if (H.isJ(txt)) txt = H.isV(txt) ? H.join('ㅇ', txt) : H.join(txt, 'ㅏ');
   cala(); const eu = vez; marca(botao); const vel = (lento ? .68 : 1) * (S.cfg.voz || 1);
   try {
-    const u = await clipe(txt).catch(() => null); if (eu !== vez) return;
+    const ap = S.cfg.vozAp && vozKo(); const u = ap ? null : await clipe(txt).catch(() => null); if (eu !== vez) return;
     if (u) { el.src = u; el.playbackRate = vel; el.preservesPitch = true; await el.play(); await new Promise(r => { el.onended = el.onpause = r; }); }
     else if (soGravado) return;
     else if (vozKo()) await new Promise(r => { const f = new SpeechSynthesisUtterance(txt); f.voice = vozKo(); f.lang = 'ko-KR'; f.rate = vel * .92; f.onend = f.onerror = r; speechSynthesis.speak(f); });
