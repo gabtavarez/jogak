@@ -25,7 +25,7 @@ function glifo(txt, anima, esp = 8) {
 }
 
 /* ---------- curso ---------- */
-const ICN = { hangul: '아나바야커빠와밥음', inicio: '안나뭐있우십셋잔', rotina: '가봐집날안큰갔봄밥', viagem: '공길역맛옷방꿈약말', fluir: '내고왜면듣더곳첫꼭', musica: '너맘별난손네팬헐', intermediario: '듯데기말점꿈님일반' };
+const ICN = { hangul: '아나바야커빠와밥음', inicio: '안나뭐있우십셋잔', rotina: '가봐집날안큰갔봄밥', viagem: '공길역맛옷방꿈약말', fluir: '내고왜면듣더곳첫꼭', musica: '너맘별난손네팬헐', intermediario: '듯데기말점꿈님일반', vida: '맘사친톡판색몸설' };
 const FASES = []; const PAL = new Map(), LET = new Map(), FRA = new Map();
 {
   let f, l;
@@ -54,10 +54,10 @@ function junta(a, b) { /* une dois aparelhos sem perder nada */
   if ((b.zerou || 0) > (a.zerou || 0)) return { ...VAZIO(), ...b }; if ((a.zerou || 0) > (b.zerou || 0)) return a;
   const o = { ...VAZIO(), ...a, done: { ...b.done, ...a.done }, srs: { ...b.srs }, dias: { ...b.dias }, extra: { ...b.extra, ...a.extra }, cfg: (b.cfg?.t || 0) > (a.cfg.t || 0) ? { ...a.cfg, ...b.cfg } : a.cfg };
   for (const k in a.srs) if (!o.srs[k] || a.srs[k].u >= o.srs[k].u) o.srs[k] = a.srs[k];
-  o.boas = Math.max(a.boas || 0, b.boas || 0); o.importVisto = a.importVisto || b.importVisto || 0; o.dicaPw = Math.max(a.dicaPw || 0, b.dicaPw || 0); o.ultimo = a.ultimo || b.ultimo || '';
+  o.boas = Math.max(a.boas || 0, b.boas || 0); o.hist = { ...(b.hist || {}), ...(a.hist || {}) }; o.ouv = (a.ouv && Object.keys(a.ouv).length >= Object.keys(b.ouv || {}).length) ? a.ouv : b.ouv || a.ouv || {}; o.rap = { ...(b.rap || {}) }; for (const k in a.rap || {}) o.rap[k] = Math.max(a.rap[k], o.rap[k] || 0); o.topik = (a.topik || []).length >= (b.topik || []).length ? a.topik || [] : b.topik; o.importVisto = a.importVisto || b.importVisto || 0; o.dicaPw = Math.max(a.dicaPw || 0, b.dicaPw || 0); o.ultimo = a.ultimo || b.ultimo || '';
   o.meio = { ...(b.meio || {}) }; for (const k in a.meio || {}) if (!o.meio[k] || a.meio[k].t >= o.meio[k].t) o.meio[k] = a.meio[k];
   for (const k in o.meio) if (o.done[k] && o.done[k].t > o.meio[k].t) delete o.meio[k];
-  for (const k in a.dias) { const x = a.dias[k], y = o.dias[k]; o.dias[k] = y ? { s: Math.max(x.s, y.s), n: Math.max(x.n, y.n) } : x; }
+  for (const k in a.dias) { const x = a.dias[k], y = o.dias[k]; o.dias[k] = y ? { s: Math.max(x.s, y.s), n: Math.max(x.n, y.n), ok: Math.max(x.ok || 0, y.ok || 0) } : x; }
   return o;
 }
 try { S = junta(S, JSON.parse(localStorage.getItem(CH))); } catch { }
@@ -93,7 +93,7 @@ const conhecidas = () => [...PAL.values()].filter(w => S.srs['w:' + w.ko]);
 
 /* ---------- áudio ---------- */
 let IDX = null; const PACK = {}, CLIP = new Map(); let AC, toc, fala = null, vez = 0;
-const AUDV = 3;
+const AUDV = 4;
 fetch('audio/indice.json?v=' + AUDV).then(r => r.json()).then(j => { IDX = j; const l = proxima(); if (l) setTimeout(() => prepara((l.w[0] || {}).ko), 800); if (l?.f.id === 'hangul') setTimeout(() => prepara('아'), 1200); }).catch(() => { });
 const el = new Audio(); el.preload = 'auto';
 function wav(b, o, d) {

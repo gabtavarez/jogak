@@ -17,7 +17,7 @@ E.nova = p => ({
 /* múltipla escolha: p.q enunciado html, p.ops [{t,ko}], p.c índice certo */
 E.escolhe = (p, api) => {
   let s = -1; return {
-    html: `<h2>${p.titulo}</h2>${p.q || ''}<div class="ops${p.q4 ? ' q' : ''}">${p.ops.map((o, i) => `<button class="op" data-i="${i}"${o.ko ? ' lang="ko"' : ''}>${esc(o.t)}${o.ko && !(p.k || '').startsWith('j:') ? rr(o.t) : ''}</button>`).join('')}</div>`,
+    html: `<h2>${p.titulo}</h2>${p.q || ''}<div class="ops${p.q4 ? ' q' : ''}">${p.ops.map((o, i) => `<button class="op" data-i="${i}"${o.ko ? ' lang="ko"' : ''}>${esc(o.t)}${o.ko && !p.prova && !(p.k || '').startsWith('j:') ? rr(o.t) : ''}</button>`).join('')}</div>`,
     monta: r => { if (p.toca) diz(p.toca); $$('.op', r).forEach(b => b.onclick = () => { $$('.op', r).forEach(x => x.classList.toggle('sel', x === b)); s = +b.dataset.i; if (p.ops[s].ko && !p.toca) diz(p.ops[s].t); api.pronto(true); }); },
     dica: r => { const w = $$('.op:not(.foi):not(.sel)', r).filter(o => +o.dataset.i !== p.c); if (!w.length) return avisa('Sobrou só a certa e as que você escolheu.'); const o = pega(w, 1)[0]; o.classList.add('foi'); o.disabled = true; },
     tecla: (k, r) => { if (+k >= 1 && +k <= p.ops.length) $$('.op', r)[+k - 1].click(); },
@@ -185,7 +185,7 @@ function passoRevisao(k, n) {
 
 /* ---------- sem áudio ---------- */
 let surdo = 0;
-const ouvir = p => !!p && ((p.e === 'escolhe' && !!p.toca && !/lang="ko"/.test(p.q || '')) || ((p.e === 'monta' || p.e === 'digita') && !!p.ouve));
+const ouvir = p => !!p && !p.ouv && !p.prova && ((p.e === 'escolhe' && !!p.toca && !/lang="ko"/.test(p.q || '')) || ((p.e === 'monta' || p.e === 'digita') && !!p.ouve));
 function semOuvir(p) {
   if (p.e === 'monta' || p.e === 'digita') return { ...p, ouve: 0 };
   const it = p.k && achaItem(p.k); if (!it) return null;
@@ -210,7 +210,7 @@ function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
   };
   function confere() { if (fase === 'faz') resultado(ex.confere(R)); }
   function resultado(r) {
-    if (fase !== 'faz') return; fase = 'viu'; P.classList.remove('trava'); ex.sai?.(); const k = atual.k, i = r.resp, ja = feito.has(n - 1); feito.add(n - 1); if (!ja) { feitos++; if (r.ok) { certos++; seguidas = usouDica ? 0 : seguidas + 1; } else seguidas = 0; dia().n++; }
+    if (fase !== 'faz') return; fase = 'viu'; P.classList.remove('trava'); ex.sai?.(); const k = atual.k, i = r.resp, ja = feito.has(n - 1); feito.add(n - 1); if (!ja) { feitos++; if (r.ok) dia().ok = (dia().ok || 0) + 1; else dia().ok ||= 0; if (atual.ouv) { const o = (S.ouv ||= {})[atual.ouv] ||= { ok: 0, n: 0 }; o.n++; if (r.ok) o.ok++; } if (r.ok) { certos++; seguidas = usouDica ? 0 : seguidas + 1; } else seguidas = 0; dia().n++; }
     if (k) { if (o.rev) { if (!visto.has(k)) nota(k, r.ok); } else if (!r.ok) erro.set(k, 1); visto.add(k); }
     if (!ja && !r.ok && !r.leve && !atual.re) q.push({ ...atual, re: 1 });
     if (r.toca || (i && !r.ok)) diz(r.toca || i.ko); tempo();
@@ -227,7 +227,7 @@ function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
       if (ouve && !ex.pula) { surdo = 1; cala(); for (let i = q.length; i-- > n;) if (ouvir(q[i])) { const c = semOuvir(q[i]); c ? q[i] = c : q.splice(i, 1); } avisa('Sem áudio nesta sessão: os exercícios de ouvir viraram leitura.'); }
       if (p.e === 'fala' && calado) for (let i = q.length; i-- > n;) if (q[i].e === 'fala') q.splice(i, 1); prox(); };
     rod('', '', ex.semBotao ? '' : ex.bt || (ex.livre ? 'Continuar' : 'Conferir'), ex.livre ? prox : null, ex.pula || (ouve ? 'Não posso ouvir agora' : ''), pula); ex.monta?.(R, api);
-    if (ex.dica) { $('.msg', B).innerHTML = `<button class="lk dicab" id="dc">${ico('dica')} Dica</button>`; $('#dc', B).onclick = () => { if (fase === 'faz') { ex.dica(R); usouDica = 1; } }; }
+    if (ex.dica && !p.prova) { $('.msg', B).innerHTML = `<button class="lk dicab" id="dc">${ico('dica')} Dica</button>`; $('#dc', B).onclick = () => { if (fase === 'faz') { ex.dica(R); usouDica = 1; } }; }
     if (ouve && txt) { const so = $('.sons', R); if (so) { so.insertAdjacentHTML('afterend', '<button class="lk vesc">Ver escrito</button>'); $('.vesc', R).onclick = e => { e.currentTarget.outerHTML = `<div class="esct">${kp(txt, 'p', 'frase')}<span class="sub">${esc(H.roman(txt))}</span></div>`; }; } } [p, q[n]].forEach(x => { const t = x?.w?.ko || x?.s?.ko || x?.i?.ko || x?.toca; if (t) prepara(t); });
   }
   function termina() {

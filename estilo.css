@@ -12,6 +12,7 @@
 [data-d=viagem]{--d:#5c7f4c;--on:#fff;--dt:light-dark(#4b6b3d,#a9cb98)}
 [data-d=fluir]{--d:#74478a;--on:#fff;--dt:light-dark(#74478a,#cfa6e2)}
 [data-d=musica]{--d:#c0402b;--on:#fff;--dt:light-dark(#b23823,#f49c8b)}
+[data-d=vida]{--d:#c2662d;--on:#fff;--dt:light-dark(#a8521d,#f2a877)}
 [data-d=intermediario]{--d:light-dark(#3b3945,#d9d5cf);--on:light-dark(#fff,#1f1d24);--dt:light-dark(#3b3945,#d9d5cf)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -255,3 +256,22 @@ body.sess nav{z-index:30}
 .chw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.chw button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border-radius:8px;background:var(--pano);text-align:left;min-height:44px}.chw button:active{transform:scale(.97)}.chw span{font-size:20px}.chw small{font-size:13px;color:var(--sub)}.chw em{font-style:normal;font-size:14px;line-height:1.3}
 .imp{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--pano);border-radius:10px;padding:16px 18px;margin-bottom:18px;animation:entra .35s}
 #palco .topo #frente{margin-left:-18px}#palco .topo #frente:disabled{opacity:0;pointer-events:none}
+
+.hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;margin-bottom:22px}
+.hc{display:flex;flex-direction:column;gap:3px;text-align:left;padding:16px;border-radius:6px;background:color-mix(in srgb,var(--d) 12%,var(--bg));min-height:128px;justify-content:flex-end;transition:transform .18s}.hc:hover{transform:translateY(-3px)}
+.hc span[lang=ko]{font-size:22px;color:var(--dt)}.hc small{color:var(--sub);font-size:13px}.hc.lida{background:var(--d);color:var(--on)}.hc.lida span,.hc.lida small{color:var(--on)}
+.hls{display:flex;flex-direction:column;margin-bottom:18px}.hls .ver{transition:background .2s;border-radius:6px;padding-inline:8px}.hls .ver.on{background:color-mix(in srgb,var(--d) 14%,var(--bg))}.hls .tr{font-size:16px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.tk{font-size:18px;line-height:1.5}
+.hsim{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}.hsim>div{background:var(--pano);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;min-width:74px}.hsim b{font-size:24px}
+.painel h3{margin:26px 0 10px}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:12px}.kp>div{background:var(--pano);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column}.kp strong{font-size:30px;line-height:1.1}.kp small{font-size:15px;color:var(--sub);margin-left:2px}
+.bar14{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:130px;max-width:640px;align-items:end}.bar14>div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.bar14 i{display:block;width:100%;background:var(--d);border-radius:3px 3px 0 0}.bar14 span{font-size:13px;color:var(--sub)}
+.fases{display:flex;flex-direction:column;gap:8px;max-width:640px}.fases>div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.5em;gap:12px;align-items:center}.fases .fp{width:100%;margin:0}.fb{display:flex;gap:12px;align-items:center;max-width:640px}.fb .fp{margin:0}
+
+.rap{max-width:560px;margin:auto;display:flex;flex-direction:column;gap:18px}
+.rt{display:flex;align-items:center;gap:14px}.rbar{flex:1;height:10px;background:var(--pano);border-radius:5px;overflow:hidden}.rbar i{display:block;height:100%;background:var(--d);border-radius:5px}.rbar.pouco i{background:var(--no);animation:respira .6s infinite}
+#rs{font-size:30px;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}#rs.pop{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+.rcard{background:color-mix(in srgb,var(--d) 12%,var(--bg));border-radius:10px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px}.rcard.erro{animation:treme .3s}
+#rg.letras{width:130px;color:var(--dt)}#rg.palavras{font-size:clamp(40px,11vw,60px);line-height:1.15;text-align:center}
+#ro .op{min-height:70px;font-size:18px}#rc{min-height:1.5em}#rx{align-self:center}
+.fimr{text-align:center;align-items:center}.rnum{font-size:88px;line-height:1;color:var(--dt)}.fimr .chw{width:100%}.fimr h3{margin-top:10px}

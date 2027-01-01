@@ -815,6 +815,135 @@ d A | 너 왜 여기 있어? | Por que você está aqui?
 d B | 널 기다리고 있었어 | Eu estava te esperando.
 d A | 비가 오잖아. 바보야 | Está chovendo, poxa. Seu bobo.
 d B | 괜찮아. 보고 싶었어 | Tudo bem. Eu estava com saudade.
+# vida | Vida real | 감 | Sentimentos, romance, gírias, games, cores, corpo e datas.
+= Como você está? | Falar de sentimentos
+g Sentir em coreano | Sentimento em coreano é adjetivo e conjuga como verbo: 기쁘다 → 기뻐요, 슬프다 → 슬퍼요.//Para perguntar como alguém está, diga 기분이 어때요? (como está o seu humor?).//Para contar o que outra pessoa sente, use 아/어 해요: 친구가 기뻐해요 (meu amigo está feliz).
+w 기분 | humor, como a pessoa se sente
+w 기뻐요 | estou feliz, alegre (기쁘다)
+w 슬퍼요 | estou triste (슬프다)
+w 화나요 | estou bravo (화나다)
+w 심심해요 | estou entediado (심심하다)
+w 긴장돼요 | estou nervoso (긴장되다)
+w 부끄러워요 | estou com vergonha (부끄럽다)
+w 외로워요 | me sinto sozinho (외롭다)
+w 선물 | presente
+s 오늘 [기분]이 어때요? | Como você está se sentindo hoje? | 날씨, 시간
+s 너무 [심심해요] | Estou muito entediado | 맛있어요, 비싸요
+s 시험 때문에 긴장돼요 | Estou nervoso por causa da prova
+s 친구가 없어서 [외로워요] | Me sinto sozinho porque não tenho amigos | 기뻐요, 커요
+s 선물을 받아서 정말 기뻐요 | Estou muito feliz porque ganhei um presente
+= Romance | Flertar, namorar e dizer o que sente
+g Gostar antes de amar | 좋아해 é gostar de alguém, e já é uma declaração. 사랑해 é amar, coisa séria.//O pedido de namoro clássico é 나랑 사귈래? (quer namorar comigo?).//Casais usam apelidos: 자기야 (amor) entre namorados, 여보 entre casados.
+w 좋아해 | gosto de você (informal)
+w 사귀다 | namorar
+w 데이트 | encontro romântico
+w 남자친구 | namorado
+w 자기야 | amor, querido(a) (apelido)
+w 귀여워 | é fofo(a) (귀엽다)
+w 잘생겼어요 | é bonito (homem) (잘생기다)
+w 설레요 | sinto frio na barriga (설레다)
+s 나랑 [사귈래]? | Quer namorar comigo? | 갈래, 먹을래
+s 너 진짜 [귀여워] | Você é muito fofo(a) | 비싸, 추워
+s 주말에 데이트할까요? | Vamos sair no fim de semana?
+s 너를 보면 [설레] | Quando te vejo, sinto frio na barriga | 배고파, 졸려
+s 제 남자친구는 잘생겼어요 | Meu namorado é bonito
+d A | 주말에 뭐 해? | O que você vai fazer no fim de semana?
+d B | 아직 몰라. 왜? | Ainda não sei. Por quê?
+d A | 나랑 영화 볼래? | Quer ver um filme comigo?
+d B | 좋아! 데이트야? | Claro! É um encontro?
+= Amizade e elogios | Fazer amigos, elogiar e receber elogio
+g Elogio vem com modéstia | Coreanos elogiam muito e respondem se esquivando: 아니에요 (imagina) ou 별말씀을요 (não foi nada).//Para ficar amigo, a idade aparece cedo: 몇 살이에요? Ela decide quem vira 형/언니 e se dá para usar banmal.
+w 친해요 | somos próximos (친하다)
+w 멋있어요 | é legal, estiloso (멋있다)
+w 최고 | o melhor
+w 잘했어요 | mandou bem (잘하다)
+w 대단해요 | é incrível (대단하다)
+w 연락해 | me chama, manda mensagem (연락하다)
+w 놀자 | vamos sair, vamos nos divertir (놀다)
+w 칭찬 | elogio
+s 우리는 정말 [친해요] | Nós somos muito próximos | 작아요, 추워요
+s 옷이 정말 [멋있어요] | Sua roupa é muito estilosa | 매워요, 슬퍼요
+s 한국어 정말 잘했어요 | Você mandou muito bem no coreano
+s 나중에 [연락해] | Me chama depois | 놀자, 최고
+s 주말에 같이 놀자 | Vamos sair juntos no fim de semana
+= Chat e gírias | Ler mensagens como os coreanos
+g Consoantes viram emoji | No chat, consoantes soltas viram reação: ㅋㅋㅋ é risada (o nosso kkk), ㅎㅎ é risadinha, ㅠㅠ são olhos chorando e ㅇㅇ é "sim".//Muita gíria junta duas palavras cortadas: 꿀잼 é 꿀 (mel) + 재미 (diversão), e 읽씹 é 읽다 (ler) + 씹다 (mastigar, ignorar).
+w 인정 | concordo, é verdade
+w 꿀잼 | divertido demais
+w 노잼 | sem graça
+w 꿀팁 | dica de ouro
+w 셀카 | selfie
+w 단톡방 | grupo de conversa
+w 읽씹 | deixar no vácuo
+w 인싸 | pessoa popular
+s 이 영화 진짜 [꿀잼]이야 | Esse filme é divertido demais | 노잼, 셀카
+s 왜 내 메시지 [읽씹]했어? | Por que você me deixou no vácuo? | 셀카, 꿀팁
+s 셀카 같이 찍자 | Vamos tirar uma selfie juntos
+s 단톡방에 사진 올렸어 | Postei a foto no grupo
+s 그 말 [인정] | Concordo com isso | 노잼, 단톡방
+= Games | Jogar e falar como gamer coreano
+g O vocabulário do PC방 | Muito termo de game vem do inglês com pronúncia coreana: 게임, 팀, 레벨. O mais coreano é 한 판, uma partida.//O PC방, escrito 피시방, é a lan house coreana: aberta 24 horas, lotada de gente jogando LoL e Valorant.
+w 한 판 | uma partida
+w 이겼어 | ganhei (이기다)
+w 졌어 | perdi (지다)
+w 팀 | time, equipe
+w 캐리 | carregar o time
+w 피시방 | lan house (PC방)
+w 레벨 | nível, level
+w 실력 | habilidade
+s 한 판 [더] 하자 | Bora mais uma partida | 덜, 안
+s 우리 팀이 [이겼어] | Nosso time ganhou | 졌어, 했어
+s 어제 게임에서 졌어 | Ontem perdi no jogo
+s 네가 [캐리]했어 | Você carregou o time | 레벨, 실력
+s 피시방에 갈래? | Quer ir na lan house?
+d A | 한 판 더 할래? | Quer jogar mais uma?
+d B | 응, 이번엔 꼭 이길 거야 | Quero, dessa vez eu ganho com certeza.
+= Cores e roupas | Dizer cores e o que está vestindo
+g Cor antes do nome | Como nome, a cor leva 색: 빨간색, 파란색. Antes de outra palavra, vira adjetivo: 빨간 옷 (roupa vermelha).//Vestir muda de verbo: 입다 para roupa, 신다 para sapato e meia, 쓰다 para boné e óculos.
+w 빨간색 | vermelho
+w 파란색 | azul
+w 노란색 | amarelo
+w 검은색 | preto
+w 하얀색 | branco
+w 바지 | calça
+w 티셔츠 | camiseta
+w 모자 | boné, chapéu
+w 입어요 | visto (roupa) (입다)
+s [빨간색] 티셔츠를 입었어요 | Vesti uma camiseta vermelha | 바지, 모자
+s 검은색 바지가 있어요? | Tem calça preta?
+s 모자를 [써요] | Eu uso boné | 입어요, 신어요
+s 하늘은 파란색이에요 | O céu é azul
+s 노란색을 제일 좋아해요 | Amarelo é a cor de que mais gosto
+= Corpo e saúde | Dizer onde dói e pedir remédio
+g Dói com 아파요 | Parte do corpo + 이/가 아파요 é dizer que dói: 목이 아파요. 목 é pescoço e garganta ao mesmo tempo.//Sintomas usam verbos fixos: 열이 나요 (estou com febre), 기침을 해요 (estou tossindo).
+w 몸 | corpo
+w 목 | pescoço, garganta
+w 코 | nariz
+w 입 | boca
+w 발 | pé
+w 열이 나요 | estou com febre
+w 기침 | tosse
+w 감기약 | remédio para resfriado
+s [목]이 아파요 | Estou com dor de garganta | 코, 발
+s 어제부터 열이 나요 | Estou com febre desde ontem
+s 감기약 있어요? | Tem remédio para resfriado?
+s 발이 너무 [아파요] | Meu pé dói muito | 추워요, 비싸요
+s 기침을 많이 해요 | Estou tossindo muito
+= Datas e feriados | Meses, aniversário e as festas coreanas
+g Mês é número + 월 | O mês é número sino-coreano + 월: 일월 (janeiro), 칠월 (julho). Duas exceções: junho é 유월 e outubro é 시월.//Os feriados grandes são 설날 (Ano-Novo lunar) e 추석 (festa da colheita). Nos dois, as famílias se reúnem e Seul fica vazia.
+w 생일 | aniversário
+w 설날 | Ano-Novo lunar
+w 추석 | festa da colheita
+w 크리스마스 | Natal
+w 새해 | ano novo
+w 유월 | junho
+w 시월 | outubro
+w 날짜 | data
+s 제 [생일]은 시월이에요 | Meu aniversário é em outubro | 날짜, 새해
+s 새해 복 많이 받으세요 | Feliz ano-novo
+s 설날에 가족을 만나요 | No Ano-Novo lunar encontro a família
+s 생일 [축하해요] | Feliz aniversário | 미안해요, 몰라요
+s 오늘 날짜가 며칠이에요? | Qual é a data de hoje?
 # intermediario | Rumo à fluência | 먹 | Nuance, citações, formalidade e vida na Coreia.
 = Eu acho que | Opinar sem soar duro com (으)ㄹ 것 같아요
 g O "acho que" coreano | Coreanos suavizam quase toda opinião. 는 것 같아요 para o que está acontecendo, (으)ㄴ 것 같아요 para adjetivo ou passado, (으)ㄹ 것 같아요 para previsão.//맛있는 것 같아요 = acho que está gostoso, mesmo quando você tem certeza.
