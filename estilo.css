@@ -237,3 +237,5 @@ dialog[open]{animation:entra .28s cubic-bezier(.2,.9,.3,1)}dialog[open]::backdro
 .vesc{align-self:center}.esct{display:flex;flex-direction:column;align-items:center;gap:2px;animation:surge .4s cubic-bezier(.2,1.2,.4,1)}
 .jm button.mud{background:color-mix(in srgb,var(--d) 18%,var(--bg))}.jm button.mud small{color:var(--dt);font-weight:700}
 .hoje .fp.cl{background:color-mix(in srgb,var(--on) 25%,transparent);margin-top:auto}.hoje .fp.cl i{background:var(--on)}.hoje .fp.cl+.btn{margin-top:10px}
+#palco .topo #volta{margin-left:-16px}#palco .topo #volta:disabled{opacity:.25}
+.nv2{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--linha);padding-top:12px}.nv2 .lk{display:flex;align-items:center;gap:6px;text-decoration:none;font-size:15px}.nv2 .lk svg{width:18px;height:18px}

@@ -15,7 +15,7 @@ const ICO = {
   alfabeto: '<path d="M4 6h9v13M18 3v18M18 11h4"/>', praticar: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>',
   caderno: '<path d="M5 3h14v18H5zM9 3v18M13 8h3M13 12h3"/>', ajustes: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   som: '<path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', mic: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>', vai: '<path d="M5 12h14M13 6l6 6-6 6"/>', lento: '<path d="M4 9v6h4l5 4V5L8 9zM17 12h4"/>'
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', volta: '<path d="M15 5l-7 7 7 7"/>', vai: '<path d="M5 12h14M13 6l6 6-6 6"/>', lento: '<path d="M4 9v6h4l5 4V5L8 9zM17 12h4"/>'
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
 /* letra desenhada com os traços reais, na ordem certa */
