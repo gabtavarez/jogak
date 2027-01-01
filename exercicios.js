@@ -196,11 +196,11 @@ function semOuvir(p) {
 /* ---------- sessão ---------- */
 let ses = null;
 function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
-  const q = [...o.passos], total = q.length; let n = 0, certos = 0, feitos = 0, atual, ex, t0 = Date.now(), fase = ''; const erro = new Map(), visto = new Set(), feito = new Set();
-  if (o.retoma) { ({ n, certos, feitos } = o.retoma); o.retoma.erro.forEach(k => erro.set(k, 1)); }
-  const guarda = () => { if (!o.licao) return; S.meio ||= {}; if (fase === 'fim') { delete S.meio[o.licao]; return; } if (!feitos && !o.retoma) return; try { S.meio[o.licao] = { q: JSON.stringify(q, (k, v) => v && typeof v === 'object' && v.l && v.ko ? { $: (LET.get(v.ko) === v ? 'j:' : FRA.get(v.ko) === v ? 's:' : 'w:') + v.ko } : v), n: fase === 'faz' ? n - 1 : n, certos, feitos, erro: [...erro.keys()], t: Date.now() }; } catch { } };
+  const q = [...o.passos], total = q.length; let n = 0, certos = 0, feitos = 0, atual, ex, t0 = Date.now(), fase = ''; const erro = new Map(), visto = new Set(), feito = new Set(); let maxN = 0;
+  if (o.retoma) { ({ n, certos, feitos } = o.retoma); maxN = n; o.retoma.erro.forEach(k => erro.set(k, 1)); }
+  const guarda = () => { if (!o.licao) return; S.meio ||= {}; if (fase === 'fim') { delete S.meio[o.licao]; return; } if (!feitos && !o.retoma && maxN < 3) return; try { S.meio[o.licao] = { q: JSON.stringify(q, (k, v) => v && typeof v === 'object' && v.l && v.ko ? { $: (LET.get(v.ko) === v ? 'j:' : FRA.get(v.ko) === v ? 's:' : 'w:') + v.ko } : v), n: Math.max(fase === 'faz' ? n - 1 : n, feito.has(maxN - 1) ? maxN : maxN - 1), certos, feitos, erro: [...erro.keys()], t: Date.now() }; } catch { } };
   const P = $('#palco'); P.hidden = false; P.dataset.d = o.cor; document.body.style.overflow = 'hidden'; if (ses) ses.fecha(); $('main').inert = true; document.body.classList.add('sess'); medeNav();
-  P.innerHTML = `<div class="topo"><button id="sai" aria-label="Sair">${ico('x')}</button><button id="volta" aria-label="Exercício anterior" disabled>${ico('volta')}</button><div class="barra" role="progressbar" aria-label="Progresso"><i></i></div></div><div class="cena"><div></div></div><div class="rod"><div></div></div>`;
+  P.innerHTML = `<div class="topo"><button id="sai" aria-label="Sair">${ico('x')}</button><button id="volta" aria-label="Exercício anterior" disabled>${ico('volta')}</button><button id="frente" aria-label="Voltar para onde parei" disabled>${ico('frente')}</button><div class="barra" role="progressbar" aria-label="Progresso"><i></i></div></div><div class="cena"><div></div></div><div class="rod"><div></div></div>`;
   let seguidas = 0, usouDica = 0; surdo = 0; const R = $('.cena>div', P), B = $('.rod', P), tempo = () => { const s = Math.min(120, (Date.now() - t0) / 1000); dia().s += s | 0; t0 = Date.now(); };
   const fecha = () => { cala(); ex?.sai?.(); tempo(); guarda(); salva(); P.hidden = true; P.innerHTML = ''; document.body.style.overflow = ''; $('main').inert = false; document.body.classList.remove('sess'); $('#volt')?.remove(); document.removeEventListener('keydown', tecla); ses = null; redesenha(); };
   const rod = (cls, msg, bt, f, pu, fp) => { B.className = 'rod ' + cls; B.firstChild.innerHTML = `<div class="msg">${msg}</div>${pu ? `<button class="lk" id="pu">${pu}</button>` : ''}${bt ? `<button class="btn ${cls ? '' : 'd'}" id="ok"${f ? '' : ' disabled'}>${bt}</button>` : ''}`; if (bt && f) $('#ok', B).onclick = f; if (pu) $('#pu', B).onclick = fp; };
@@ -217,9 +217,10 @@ function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
     rod(r.ok ? 'ok' : 'no', `<b>${r.tit || (r.ok ? pega(['Certo!', 'Isso!', 'Muito bem.', 'Boa!'], 1)[0] : 'Ainda não. Ela volta no fim.')}${r.ok && seguidas >= 3 ? ` <span class="combo">${seguidas} seguidas</span>` : ''}</b>${i ? `<span data-fr="${esc(i.ko)}">${ko(i.ko, 'b')}</span>${/[가-힣]/.test(i.ko) ? `<span class="p rdl">${H.say(i.ko) !== i.ko ? kp('[' + H.say(i.ko) + ']') + ' ' : ''}${S.cfg.rom ? esc(H.roman(i.ko)) : ''}</span>` : ''}<span class="p">${rico(i.pt)}</span>` : ''}`, 'Continuar', prox); if (r.ok) $('.barra', P).classList.add('brilha'), setTimeout(() => $('.barra', P)?.classList.remove('brilha'), 700); if (matchMedia('(min-width:700px)').matches) $('#ok', B).focus({ preventScroll: true });
   }
   function volta() { if (n < 2 || fase === 'fim') return; ex?.sai?.(); n -= 2; abre(q[n++]); }
+  function frente() { if (n >= maxN || fase === 'fim') return; ex?.sai?.(); abre(q[n++]); }
   function prox() { ex?.sai?.(); if (n >= q.length) return termina(); guarda(); salva(); abre(q[n++]); }
   function abre(p) {
-    atual = p; fase = 'faz'; usouDica = 0; cala(); tempo(); $('#volta', P).disabled = n < 2; $('.barra i', P).style.width = Math.min(100, (n - 1) / q.length * 100) + '%';
+    atual = p; fase = 'faz'; usouDica = 0; cala(); tempo(); maxN = Math.max(maxN, n); $('#volta', P).disabled = n < 2; $('#frente', P).disabled = n >= maxN; $('.barra i', P).style.width = Math.min(100, (n - 1) / q.length * 100) + '%';
     ex = E[p.e](p, api); R.innerHTML = ex.html; R.parentNode.scrollTop = 0; R.classList.remove('entra'); void R.offsetWidth; R.classList.add('entra'); P.classList.toggle('trava', !ex.livre && !ex.consulta);
     const ouve = ouvir(p), txt = p.toca || p.s?.ko || p.i?.ko;
     const pula = () => { ex.sai?.(); if (ex.aoPularFica) { ex.aoPularFica(R); $('#pu', B)?.remove(); return; } ex.aoPular?.();
@@ -238,7 +239,7 @@ function sessao(o) { /* o: {cor, passos, fim(resumo), titulo} */
     if ($('#folha').open || P.hidden) return; if (e.key === 'Enter' && e.target.id !== 'pu' && !e.isComposing && e.target.id !== 'sai') { const b = $('#ok', B); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
     else if (e.key === 'Escape') $('#sai', P).click(); else if (fase === 'faz' && e.target.tagName !== 'INPUT') ex.tecla?.(e.key, R);
   }
-  document.addEventListener('keydown', tecla); $('#volta', P).onclick = volta;
+  document.addEventListener('keydown', tecla); $('#volta', P).onclick = volta; $('#frente', P).onclick = frente;
   $('#sai', P).onclick = () => { if (fase === 'fim' || feitos < 4) return fecha(); folha(`<h2>Sair agora?</h2><p>${o.rev ? 'O que você já revisou fica salvo.' : 'Seu progresso nesta lição fica salvo. Na próxima vez você continua de onde parou.'}</p><div class="sons" style="justify-content:flex-end"><button class="btn l" data-x>Continuar aqui</button><button class="btn" id="simsai">Sair</button></div>`); $('#simsai').onclick = () => { $('#folha').close(); fecha(); }; };
   ses = { min: 0, fecha, q, get atual() { return atual; }, get fase() { return fase; }, get ex() { return ex; } }; if (!total) return fecha(); prox();
 }

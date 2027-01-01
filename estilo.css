@@ -254,3 +254,4 @@ body.sess nav{z-index:30}
 .rod .msg .rdl,.rod .msg .rdl+.p{display:block}
 .chw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}.chw button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border-radius:8px;background:var(--pano);text-align:left;min-height:44px}.chw button:active{transform:scale(.97)}.chw span{font-size:20px}.chw small{font-size:13px;color:var(--sub)}.chw em{font-style:normal;font-size:14px;line-height:1.3}
 .imp{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--pano);border-radius:10px;padding:16px 18px;margin-bottom:18px;animation:entra .35s}
+#palco .topo #frente{margin-left:-18px}#palco .topo #frente:disabled{opacity:0;pointer-events:none}
