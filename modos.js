@@ -82,10 +82,10 @@ function jogoRapido(modo) {
   scrollTo(0, 0); M.dataset.d = modo === 'letras' ? 'hangul' : 'musica';
   const letras = [...LET.values()], conhec = conhecidas().length >= 20 ? conhecidas() : LIC.slice(0, 20).flatMap(l => l.w), pool = modo === 'letras' ? letras : conhec;
   const txt = x => modo === 'letras' ? x.ko : x.ko, resp = x => modo === 'letras' ? x.r : nu(x.pt);
-  let qFim = 0, pts = 0, seq = 0, melhor = 0, fim = Date.now() + 60000, atual, vivo = true, erros = [], trava = false, raf;
+  let baralho = [], qFim = 0, pts = 0, seq = 0, melhor = 0, fim = Date.now() + 60000, atual, vivo = true, erros = [], trava = false, raf;
   M.innerHTML = `<div class="rap"><div class="rt"><div class="rbar"><i></i></div><b id="rs">0</b></div><div class="rcard"><div class="qt"><i></i></div><div id="rg" lang="ko"></div><p class="sub p" id="rq"></p></div><div class="ops q" id="ro"></div><p class="sub p" style="text-align:center" id="rc"></p><button class="lk" id="rx">Parar</button></div>`;
   const novaQ = () => {
-    let a; do a = pega(pool, 1)[0]; while (atual && a.ko === atual.ko && pool.length > 1);
+    if (!baralho.length) { baralho = mix(pool); if (atual && baralho[0].ko === atual.ko) baralho.push(baralho.shift()); } const a = baralho.shift();
     atual = a; qFim = Date.now() + 5000; const vistos = new Set([resp(a)]), ops = [a];
     for (const x of mix(pool)) { if (ops.length === 4) break; const r = resp(x); if (vistos.has(r)) continue; vistos.add(r); ops.push(x); }
     const o = mix(ops); $('#rg').innerHTML = modo === 'letras' ? glifo(a.ko, 0, 9) : esc(a.ko); $('#rg').className = modo;
