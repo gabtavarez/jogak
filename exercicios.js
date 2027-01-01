@@ -38,7 +38,7 @@ E.monta = (p, api) => { /* frase com blocos */
   const alvo = p.s.ko.split(' '), extra = p.extra || [], bl = mix([...alvo, ...extra]); let esc_ = []; return {
     html: `<h2>${p.ouve ? 'Monte o que você ouvir' : 'Monte em coreano'}</h2>${p.ouve ? `<div class="sons">${bsom(p.s.ko, 'g2')}${blen(p.s.ko)}</div>` : `<p style="font-size:20px">${esc(p.s.pt)}</p>`}<div class="linhas" aria-label="Sua frase"></div><div class="tiles">${bl.map((t, i) => `<button class="tile" lang="ko" data-i="${i}">${esc(t)}</button>`).join('')}</div>`,
     monta: r => {
-      if (p.ouve) diz(p.s.ko); const L = $('.linhas', r), pinta = () => { L.innerHTML = esc_.map((i, n) => `<button class="tile" lang="ko" data-n="${n}">${esc(bl[i])}</button>`).join(''); $$('.tiles .tile', r).forEach((t, i) => t.classList.toggle('usa', esc_.includes(i))); api.pronto(esc_.length > 0); };
+      if (p.ouve) diz(p.s.ko); const L = $('.linhas', r), pinta = () => { L.innerHTML = esc_.map((i, n) => { const e = entende(bl[i]); return `<button class="tile tv" lang="ko" data-n="${n}">${esc(bl[i])}<small>${e ? esc(e.pt.split(/[;,]/)[0]) : ''}</small></button>`; }).join(''); $$('.tiles .tile', r).forEach((t, i) => t.classList.toggle('usa', esc_.includes(i))); api.pronto(esc_.length > 0); };
       $('.tiles', r).onclick = e => { const b = e.target.closest('.tile'); if (b) { esc_.push(+b.dataset.i); if (!p.ouve) diz(bl[b.dataset.i], 0, null, 1); pinta(); } };
       r._dica = () => { let i = 0; while (i < esc_.length && bl[esc_[i]] === alvo[i]) i++; esc_ = esc_.slice(0, i); if (i >= alvo.length) return pinta(); const j = bl.findIndex((t, n) => t === alvo[i] && !esc_.includes(n)); esc_.push(j); pinta(); const e = entende(alvo[i]); avisa(alvo[i] + (e ? ': ' + e.pt : '')); };
       L.onclick = e => { const b = e.target.closest('.tile'); if (b && !L.dataset.x) { esc_.splice(b.dataset.n, 1); pinta(); } }; pinta();
@@ -74,11 +74,14 @@ function teclado(inp, tec, muda = () => { }) {
   inp.addEventListener('input', () => { if (!meu) { ks = H.keysOf(inp.value); muda(inp.value); } });
   return { zera: () => { ks = []; poe(); } };
 }
+function vivo(el, v) { /* tradução ao vivo de cada palavra digitada */
+  const ws = v.trim().split(/\s+/).filter(w => /[가-힣]/.test(w)); el.innerHTML = ws.map(w => { const e = entende(w); return `<span><b lang="ko">${esc(w)}</b> ${e ? esc(e.pt.split(/[;,]/)[0]) : '<i>…</i>'}${e?.part ? ` <i>+ ${esc(e.part)}</i>` : ''}</span>`; }).join('');
+}
 const limpa = s => s.replace(/[\s.,?!~]/g, '');
 E.digita = (p, api) => ({
-  html: `<h2>${p.ouve ? 'Escreva o que você ouvir' : 'Escreva em coreano'}</h2>${p.ouve ? `<div class="sons">${bsom(p.i.ko, 'g2')}${blen(p.i.ko)}</div>` : `<p style="font-size:22px;font-weight:600">${esc(p.i.pt)}</p>`}<input type="text" id="dig" class="dig" lang="ko" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sua resposta em coreano">${tecHTML()}`,
+  html: `<h2>${p.ouve ? 'Escreva o que você ouvir' : 'Escreva em coreano'}</h2>${p.ouve ? `<div class="sons">${bsom(p.i.ko, 'g2')}${blen(p.i.ko)}</div>` : `<p style="font-size:22px;font-weight:600">${esc(p.i.pt)}</p>`}<input type="text" id="dig" class="dig" lang="ko" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sua resposta em coreano"><div class="vivo" aria-live="polite"></div>${tecHTML()}`,
   dica: r => { const i = $('#dig', r), c = [...p.i.ko]; let n = 0; const v = [...i.value]; while (n < v.length && v[n] === c[n]) n++; i.value = c.slice(0, n + 1).join(''); i.dispatchEvent(new Event('input')); if (n + 1 >= c.length) avisa('Essa era a última letra.'); },
-  monta: r => { teclado($('#dig', r), $('.tec', r), v => api.pronto(!!v.trim())); if (p.ouve) diz(p.i.ko); $('#dig', r).focus({ preventScroll: true }); },
+  monta: r => { teclado($('#dig', r), $('.tec', r), v => { api.pronto(!!v.trim()); vivo($('.vivo', r), v); }); if (p.ouve) diz(p.i.ko); $('#dig', r).focus({ preventScroll: true }); },
   confere: r => { const i = $('#dig', r); i.disabled = true; const x = H.likeness(i.value, p.i.ko), ok = limpa(i.value) === limpa(p.i.ko), q = !ok && x >= .86 && p.i.ko.length > 3; return { ok: ok || q, tit: q ? 'Quase perfeito. Confira a escrita:' : '', resp: p.i, toca: p.i.ko }; }
 });
 
