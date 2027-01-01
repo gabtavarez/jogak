@@ -54,7 +54,7 @@ function junta(a, b) { /* une dois aparelhos sem perder nada */
   if ((b.zerou || 0) > (a.zerou || 0)) return { ...VAZIO(), ...b }; if ((a.zerou || 0) > (b.zerou || 0)) return a;
   const o = { ...VAZIO(), ...a, done: { ...b.done, ...a.done }, srs: { ...b.srs }, dias: { ...b.dias }, extra: { ...b.extra, ...a.extra }, cfg: (b.cfg?.t || 0) > (a.cfg.t || 0) ? { ...a.cfg, ...b.cfg } : a.cfg };
   for (const k in a.srs) if (!o.srs[k] || a.srs[k].u >= o.srs[k].u) o.srs[k] = a.srs[k];
-  o.boas = Math.max(a.boas || 0, b.boas || 0); o.dicaPw = Math.max(a.dicaPw || 0, b.dicaPw || 0); o.ultimo = a.ultimo || b.ultimo || '';
+  o.boas = Math.max(a.boas || 0, b.boas || 0); o.importVisto = a.importVisto || b.importVisto || 0; o.dicaPw = Math.max(a.dicaPw || 0, b.dicaPw || 0); o.ultimo = a.ultimo || b.ultimo || '';
   o.meio = { ...(b.meio || {}) }; for (const k in a.meio || {}) if (!o.meio[k] || a.meio[k].t >= o.meio[k].t) o.meio[k] = a.meio[k];
   for (const k in o.meio) if (o.done[k] && o.done[k].t > o.meio[k].t) delete o.meio[k];
   for (const k in a.dias) { const x = a.dias[k], y = o.dias[k]; o.dias[k] = y ? { s: Math.max(x.s, y.s), n: Math.max(x.n, y.n) } : x; }
