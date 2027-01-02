@@ -64,5 +64,5 @@ const OUV = [
   { n: 'Final ㄴ · ㅇ · ㅁ', d: 'Onde a sílaba termina: língua, garganta ou lábios.', g: [['반', '방', '밤'], ['간', '강', '감'], ['산', '상', '삼']] }
 ];
 /* tema de cada lição, para o simulado ("무엇에 대한 이야기입니까?") */
-const TEMA = { 'inicio-5': '가족', 'inicio-6': '가격', 'inicio-8': '음식', 'rotina-2': '취미', 'rotina-4': '시간', 'rotina-8': '날씨', 'rotina-9': '음식', 'viagem-1': '여행', 'viagem-3': '교통', 'viagem-4': '음식', 'viagem-5': '쇼핑', 'viagem-6': '숙소', 'viagem-8': '건강', 'musica-7': '취미', 'vida-1': '기분', 'vida-2': '사랑', 'vida-5': '게임', 'vida-6': '옷', 'vida-7': '건강', 'vida-8': '날짜', 'intermediario-8': '일' };
-const TEMA_PT = { 가족: 'família', 가격: 'preço', 음식: 'comida', 취미: 'hobby', 시간: 'horário', 날씨: 'clima', 여행: 'viagem', 교통: 'transporte', 쇼핑: 'compras', 숙소: 'hospedagem', 건강: 'saúde', 기분: 'sentimento', 사랑: 'amor', 게임: 'jogo', 옷: 'roupa', 날짜: 'data', 일: 'trabalho' };
+const TEMA = { 'inicio-5': '가족', 'inicio-6': '가격', 'inicio-8': '음식', 'rotina-2': '취미', 'rotina-4': '시간', 'rotina-8': '날씨', 'rotina-9': '음식', 'viagem-1': '여행', 'viagem-3': '교통', 'viagem-4': '음식', 'viagem-5': '쇼핑', 'viagem-6': '숙소', 'viagem-8': '건강', 'musica-7': '취미', 'vida-1': '기분', 'vida-2': '사랑', 'vida-5': '게임', 'vida-6': '옷', 'vida-7': '건강', 'vida-8': '날짜', 'vida-9': '직업', 'intermediario-8': '일' };
+const TEMA_PT = { 가족: 'família', 가격: 'preço', 음식: 'comida', 취미: 'hobby', 시간: 'horário', 날씨: 'clima', 여행: 'viagem', 교통: 'transporte', 쇼핑: 'compras', 숙소: 'hospedagem', 건강: 'saúde', 기분: 'sentimento', 사랑: 'amor', 게임: 'jogo', 옷: 'roupa', 날짜: 'data', 직업: 'profissão', 일: 'trabalho' };

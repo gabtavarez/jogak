@@ -12,12 +12,12 @@ E.letra = p => ({
   monta: () => diz(p.j.ko)
 });
 E.nova = p => ({
-  livre: 1, html: `<div class="carta nv"><p class="sub">Palavra nova</p>${ko(p.w.ko, 'div', 'ko')}${leitura(p.w.ko)}<p class="pt">${esc(p.w.pt)}</p><div class="sons">${bsom(p.w.ko, 'g2')}${blen(p.w.ko)}</div><div class="mostra">${soletra(p.w.ko)}</div></div>`, monta: r => { diz(p.w.ko); $$('[data-jm]', r).forEach(b => b.onclick = () => diz(b.dataset.jm)); }
+  livre: 1, html: `<div class="carta nv"><p class="sub">Palavra nova</p>${fig(p.w.ko, 'fgg')}${ko(p.w.ko, 'div', 'ko')}${leitura(p.w.ko)}<p class="pt">${esc(p.w.pt)}</p><div class="sons">${bsom(p.w.ko, 'g2')}${blen(p.w.ko)}</div><div class="mostra">${soletra(p.w.ko)}</div></div>`, monta: r => { diz(p.w.ko); $$('[data-jm]', r).forEach(b => b.onclick = () => diz(b.dataset.jm)); }
 });
 /* múltipla escolha: p.q enunciado html, p.ops [{t,ko}], p.c índice certo */
 E.escolhe = (p, api) => {
   let s = -1; return {
-    html: `<h2>${p.titulo}</h2>${p.q || ''}<div class="ops${p.q4 ? ' q' : ''}">${p.ops.map((o, i) => `<button class="op" data-i="${i}"${o.ko ? ' lang="ko"' : ''}>${esc(o.t)}${o.ko && !p.prova && !(p.k || '').startsWith('j:') ? rr(o.t) : ''}</button>`).join('')}</div>`,
+    html: `<h2>${p.titulo}</h2>${p.q || ''}<div class="ops${p.q4 ? ' q' : ''}">${p.ops.map((o, i) => `<button class="op" data-i="${i}"${o.ko ? ' lang="ko"' : ''}${o.img ? ` aria-label="${esc(o.t)}"` : ''}>${o.img ? fig(o.img, 'fgo') : esc(o.t)}${o.ko && !p.prova && !(p.k || '').startsWith('j:') ? rr(o.t) : ''}</button>`).join('')}</div>`,
     monta: r => { if (p.toca) diz(p.toca); $$('.op', r).forEach(b => b.onclick = () => { $$('.op', r).forEach(x => x.classList.toggle('sel', x === b)); s = +b.dataset.i; if (p.ops[s].ko && !p.toca) diz(p.ops[s].t); api.pronto(true); }); },
     dica: r => { const w = $$('.op:not(.foi):not(.sel)', r).filter(o => +o.dataset.i !== p.c); if (!w.length) return avisa('Sobrou só a certa e as que você escolheu.'); const o = pega(w, 1)[0]; o.classList.add('foi'); o.disabled = true; },
     tecla: (k, r) => { if (+k >= 1 && +k <= p.ops.length) $$('.op', r)[+k - 1].click(); },
@@ -150,6 +150,7 @@ E.dialogo = p => {
 function opcoes(certa, fonte, campo, n = 4) { const v = new Set([nu(certa[campo])]), o = [certa]; for (const x of mix(fonte)) { if (o.length === n) break; const t = nu(x[campo]); if (x.ko === certa.ko || v.has(t)) continue; v.add(t); o.push(x); } return mix(o); }
 const F = {
   ve: (w, fo) => { const o = opcoes(w, fo, 'pt'); return { e: 'escolhe', k: 'w:' + w.ko, titulo: 'O que significa?', q: `<div class="carta">${ko(w.ko, 'p', 'ko')}${leitura(w.ko)}<div class="sons">${bsom(w.ko)}</div></div>`, toca: w.ko, ops: o.map(x => ({ t: x.pt })), c: o.indexOf(w), resp: w }; },
+  img: (w, fo) => { const v = new Set([IMG[w.ko]]), o = [w]; for (const x of mix([...fo.filter(x => temImg(x.ko)), ...mix([...PAL.values()].filter(x => temImg(x.ko)))])) { if (o.length === 4) break; if (v.has(IMG[x.ko])) continue; v.add(IMG[x.ko]); o.push(x); } const m = mix(o); return { e: 'escolhe', k: 'w:' + w.ko, titulo: 'Qual é a imagem?', q: `<div class="carta">${ko(w.ko, 'p', 'ko')}${leitura(w.ko)}<div class="sons">${bsom(w.ko)}</div></div>`, toca: w.ko, q4: 1, fig: 1, ops: m.map(x => ({ t: x.pt, img: x.ko })), c: m.indexOf(w), resp: w }; },
   acha: (w, fo) => { const o = opcoes(w, fo, 'ko'); return { e: 'escolhe', k: 'w:' + w.ko, titulo: `Como se diz “${esc(w.pt)}”?`, q4: 1, ops: o.map(x => ({ t: x.ko, ko: 1 })), c: o.indexOf(w), resp: w }; },
   ouve: (w, fo) => { const o = opcoes(w, fo, 'ko'); return { e: 'escolhe', k: 'w:' + w.ko, titulo: 'O que você ouviu?', q: `<div class="sons">${bsom(w.ko, 'g2')}${blen(w.ko)}</div>`, toca: w.ko, q4: 1, ops: o.map(x => ({ t: x.ko, ko: 1 })), c: o.indexOf(w), resp: w }; },
   jsom: (j, fo) => { const s = H.isV(j.ko) ? H.join('ㅇ', j.ko) : H.join(j.ko, 'ㅏ'), mesmos = { ㅐ: 'ㅔ', ㅔ: 'ㅐ', ㅒ: 'ㅖ', ㅖ: 'ㅒ', ㅙ: 'ㅞㅚ', ㅞ: 'ㅙㅚ', ㅚ: 'ㅙㅞ' }[j.ko] || '', o = opcoes(j, fo.filter(x => H.isV(x.ko) === H.isV(j.ko) && !mesmos.includes(x.ko)), 'ko'); return { e: 'escolhe', k: 'j:' + j.ko, titulo: 'Qual sílaba você ouviu?', q: `<div class="sons">${bsom(s, 'g2')}${blen(s)}</div>`, toca: s, q4: 1, ops: o.map(x => ({ t: H.isV(x.ko) ? H.join('ㅇ', x.ko) : H.join(x.ko, 'ㅏ'), ko: 1 })), c: o.indexOf(j), resp: { ko: s, pt: 'som de ' + j.r } }; },
@@ -165,6 +166,7 @@ function passosLicao(l) {
   for (let i = 0; i < l.w.length; i += 3) {
     const g = l.w.slice(i, i + 3); g.forEach(w => P.push({ e: 'nova', w }));
     mix(g).forEach((w, n) => P.push(F[['ve', 'ouve', 'acha'][(n + i) % 3]](w, perto)));
+    const gi = g.find(w => temImg(w.ko)); if (gi) P.push(F.img(gi, perto));
     if (cedo && i === 0) { const w = g.find(x => x.ko.length < 4) || g[0]; P.push({ e: 'traca', t: w.ko, pt: w.pt, k: 'w:' + w.ko }); }
   }
   if (l.w.length > 4) P.push({ e: 'pares', ws: pega(l.w.filter((w, i, a) => a.findIndex(x => nu(x.pt) === nu(w.pt)) === i), 5) });
@@ -180,6 +182,7 @@ function passoRevisao(k, n) {
   if (k[0] === 'j') return c.i < 3 ? F.jve(i, [...LET.values()]) : n % 2 ? F.jsom(i, [...LET.values()]) : { e: 'traca', t: i.ko, mem: 1, pt: `som de “${i.r}”`, k };
   if (k[0] === 's') return c.i >= 7 && podeFalar() && n % 3 === 0 ? { e: 'fala', i, k } : F.frase(i, n);
   const viz = i.extra ? fo : fo.filter(w => Math.abs(LIC.indexOf(w.l) - LIC.indexOf(i.l)) < 9);
+  if (c.i < 5 && temImg(i.ko) && n % 3 === 0) return F.img(i, viz);
   return c.i < 3 ? F[n % 2 ? 've' : 'ouve'](i, viz) : c.i < 8 ? F[n % 2 ? 'acha' : 'ouve'](i, viz) : { e: 'digita', i, ouve: n % 2, k };
 }
 

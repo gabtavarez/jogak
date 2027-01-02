@@ -25,7 +25,7 @@ function glifo(txt, anima, esp = 8) {
 }
 
 /* ---------- curso ---------- */
-const ICN = { hangul: '아나바야커빠와밥음', inicio: '안나뭐있우십셋잔', rotina: '가봐집날안큰갔봄밥', viagem: '공길역맛옷방꿈약말', fluir: '내고왜면듣더곳첫꼭', musica: '너맘별난손네팬헐', intermediario: '듯데기말점꿈님일반', vida: '맘사친톡판색몸설' };
+const ICN = { hangul: '아나바야커빠와밥음', inicio: '안나뭐있우십셋잔', rotina: '가봐집날안큰갔봄밥', viagem: '공길역맛옷방꿈약말', fluir: '내고왜면듣더곳첫꼭', musica: '너맘별난손네팬헐', intermediario: '듯데기말점꿈님일반', vida: '맘사친톡판색몸설직' };
 const FASES = []; const PAL = new Map(), LET = new Map(), FRA = new Map();
 {
   let f, l;
@@ -94,7 +94,7 @@ const conhecidas = () => [...PAL.values()].filter(w => S.srs['w:' + w.ko]);
 
 /* ---------- áudio ---------- */
 let IDX = null; const PACK = {}, CLIP = new Map(); let AC, toc, fala = null, vez = 0;
-const AUDV = 4;
+const AUDV = 5;
 fetch('audio/indice.json?v=' + AUDV).then(r => r.json()).then(j => { IDX = j; const l = proxima(); if (l) setTimeout(() => prepara((l.w[0] || {}).ko), 800); if (l?.f.id === 'hangul') setTimeout(() => prepara('아'), 1200); }).catch(() => { });
 const el = new Audio(); el.preload = 'auto';
 function wav(b, o, d) {
@@ -169,3 +169,7 @@ async function liga() {
   try { const id = await user.id(); if (!id) return; nuvem = db.doc('data/users/' + id + '/progresso'); if (await desce()) redesenha(); sobe(); } catch { }
   document.addEventListener('visibilitychange', async () => { if (document.hidden) sobe(); else if (await desce()) redesenha(); });
 }
+
+/* ilustração da palavra (Fluent Emoji, MIT) */
+const temImg = k => typeof IMG !== 'undefined' && !!IMG[k];
+const fig = (k, c = '') => temImg(k) ? `<img class="fig ${c}" src="img/${IMG[k]}.svg" alt="" draggable="false">` : '';

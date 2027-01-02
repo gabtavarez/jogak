@@ -944,6 +944,26 @@ s 새해 복 많이 받으세요 | Feliz ano-novo
 s 설날에 가족을 만나요 | No Ano-Novo lunar encontro a família
 s 생일 [축하해요] | Feliz aniversário | 미안해요, 몰라요
 s 오늘 날짜가 며칠이에요? | Qual é a data de hoje?
+= Profissões | Dizer o que você faz e o que quer ser
+g 무슨 일을 하세요? | Para perguntar a profissão de alguém: 무슨 일을 하세요? (o que você faz?). Para responder: 저는 의사예요, ou 저는 개발자로 일해요 (trabalho como desenvolvedor).//Muita profissão termina em 사 (師, especialista): 의사, 간호사, 요리사, 변호사. Para falar do sonho, use 이/가 되고 싶어요: 요리사가 되고 싶어요.
+w 직업 | profissão
+w 의사 | médico, médica
+w 간호사 | enfermeiro, enfermeira
+w 요리사 | cozinheiro, chef
+w 운전기사 | motorista
+w 변호사 | advogado, advogada
+w 엔지니어 | engenheiro, engenheira
+w 디자이너 | designer
+w 치과기공사 | técnico em prótese dentária
+s 무슨 [일]을 하세요? | O que você faz? | 날, 말
+s 저는 개발자[로] 일해요 | Trabalho como desenvolvedor | 를, 가
+s 우리 형은 [의사]예요 | Meu irmão mais velho é médico | 요리사, 직업
+s 요리사가 되고 싶어요 | Quero ser cozinheiro
+s 병원에서 [간호사]로 일해요 | Trabalho como enfermeiro no hospital | 변호사, 운전기사
+d A | 무슨 일을 하세요? | O que você faz?
+d B | 저는 치과기공사예요 | Sou técnico em prótese dentária.
+d A | 와, 어떤 일을 해요? | Nossa, e o que você faz no trabalho?
+d B | 컴퓨터로 이를 만들어요 | Faço dentes no computador.
 # intermediario | Rumo à fluência | 먹 | Nuance, citações, formalidade e vida na Coreia.
 = Eu acho que | Opinar sem soar duro com (으)ㄹ 것 같아요
 g O "acho que" coreano | Coreanos suavizam quase toda opinião. 는 것 같아요 para o que está acontecendo, (으)ㄴ 것 같아요 para adjetivo ou passado, (으)ㄹ 것 같아요 para previsão.//맛있는 것 같아요 = acho que está gostoso, mesmo quando você tem certeza.

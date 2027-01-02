@@ -75,35 +75,35 @@ let ACs; function bip(ok) { /* som curto de acerto (duas notas subindo) ou de er
 }
 function rapido() {
   scrollTo(0, 0); M.dataset.d = 'musica'; S.rap ||= {};
-  const md = [['letras', '아', 'Letras', 'Vê a letra, toca o som: vogais e consoantes.'], ['palavras', '말', 'Palavras', 'Vê a palavra, toca o significado.']];
+  const md = [['letras', '아', 'Letras', 'Vê a letra, toca o som: vogais e consoantes.'], ['palavras', '말', 'Palavras', 'Vê a palavra, toca o significado.'], ['imagens', '그림', 'Imagens', 'Vê a palavra, toca o desenho certo.']];
   M.innerHTML = `<div class="hist"><div class="cab"><h1>Teste de rapidez</h1><p class="sub">60 segundos no total e 5 segundos por pergunta. Acerte o máximo que conseguir: errar ou deixar o tempo acabar custa 3 segundos.</p></div><div class="hl">${md.map(([k, g, t, d]) => `<button class="hc" data-m="${k}" data-d="${k === 'letras' ? 'hangul' : 'musica'}"><span lang="ko">${g}</span><b>${t}</b><small>${esc(d)}${S.rap[k] ? ` Recorde: ${S.rap[k]}` : ''}</small></button>`).join('')}</div><button class="lk" id="vt">Voltar para os treinos</button></div>`;
   $('#vt').onclick = volta_; $$('[data-m]', M).forEach(b => b.onclick = () => jogoRapido(b.dataset.m));
 }
 function jogoRapido(modo) {
   scrollTo(0, 0); M.dataset.d = modo === 'letras' ? 'hangul' : 'musica';
-  const letras = [...LET.values()], conhec = conhecidas().length >= 20 ? conhecidas() : LIC.slice(0, 20).flatMap(l => l.w), pool = modo === 'letras' ? letras : conhec;
-  const txt = x => modo === 'letras' ? x.ko : x.ko, resp = x => modo === 'letras' ? x.r : nu(x.pt);
+  const letras = [...LET.values()], conhec = conhecidas().length >= 20 ? conhecidas() : LIC.slice(0, 20).flatMap(l => l.w), cimg = conhecidas().filter(w => temImg(w.ko)), imgs = cimg.length >= 12 ? cimg : [...PAL.values()].filter(w => temImg(w.ko) && LIC.indexOf(w.l) < 24), pool = modo === 'letras' ? letras : modo === 'imagens' ? imgs : conhec;
+  const txt = x => x.ko, resp = x => modo === 'letras' ? x.r : modo === 'imagens' ? IMG[x.ko] : nu(x.pt);
   let baralho = [], qFim = 0, pts = 0, seq = 0, melhor = 0, fim = Date.now() + 60000, atual, vivo = true, erros = [], trava = false, raf;
   M.innerHTML = `<div class="rap"><div class="rt"><div class="rbar"><i></i></div><b id="rs">0</b></div><div class="rcard"><div class="qt"><i></i></div><div id="rg" lang="ko"></div><p class="sub p" id="rq"></p></div><div class="ops q" id="ro"></div><p class="sub p" style="text-align:center" id="rc"></p><button class="lk" id="rx">Parar</button></div>`;
   const novaQ = () => {
     if (!baralho.length) { baralho = mix(pool); if (atual && baralho[0].ko === atual.ko) baralho.push(baralho.shift()); } const a = baralho.shift();
     atual = a; qFim = Date.now() + 5000; const vistos = new Set([resp(a)]), ops = [a];
     for (const x of mix(pool)) { if (ops.length === 4) break; const r = resp(x); if (vistos.has(r)) continue; vistos.add(r); ops.push(x); }
-    const o = mix(ops); $('#rg').innerHTML = modo === 'letras' ? glifo(a.ko, 0, 9) : esc(a.ko); $('#rg').className = modo;
+    const o = mix(ops); $('#rg').innerHTML = modo === 'letras' ? glifo(a.ko, 0, 9) : esc(a.ko); $('#rg').className = modo === 'imagens' ? 'palavras' : modo;
     $('#rq').textContent = modo === 'letras' ? (H.isV(a.ko) ? 'vogal' : 'consoante') : '';
-    $('#ro').innerHTML = o.map((x, i) => `<button class="op" data-i="${i}">${esc(resp(x))}</button>`).join('');
+    $('#ro').innerHTML = o.map((x, i) => `<button class="op" data-i="${i}" data-r="${esc(resp(x))}"${modo === 'imagens' ? ` aria-label="${esc(x.pt)}"` : ''}>${modo === 'imagens' ? fig(x.ko, 'fgo') : esc(resp(x))}</button>`).join('');
     $$('#ro .op').forEach((b, i) => b.onclick = () => escolhe(o[i], b));
   };
   const escolhe = (x, b) => {
     if (!vivo || trava) return; const ok = !!x && x.ko === atual.ko; bip(ok); vibra(ok ? 'ok' : 'erro');
     if (ok) { pts++; seq++; melhor = Math.max(melhor, seq); b.classList.add('ok'); $('#rs').textContent = pts; $('#rs').classList.remove('pop'); void $('#rs').offsetWidth; $('#rs').classList.add('pop'); $('#rc').textContent = seq >= 3 ? `${seq} seguidas` : ''; setTimeout(() => vivo && novaQ(), 160); }
-    else { seq = 0; fim -= 3000; erros.push(atual); b?.classList.add('no'); trava = true; $$('#ro .op').forEach(e => { if (e.textContent === resp(atual)) e.classList.add('ok'); }); $('#rc').textContent = x ? 'menos 3 segundos' : 'Tempo esgotado: menos 3 segundos'; $('.rcard').classList.add('erro'); setTimeout(() => { trava = false; $('.rcard')?.classList.remove('erro'); if (vivo) novaQ(); }, 700); }
+    else { seq = 0; fim -= 3000; erros.push(atual); b?.classList.add('no'); trava = true; $$('#ro .op').forEach(e => { if (e.dataset.r === String(resp(atual))) e.classList.add('ok'); }); $('#rc').textContent = x ? 'menos 3 segundos' : 'Tempo esgotado: menos 3 segundos'; $('.rcard').classList.add('erro'); setTimeout(() => { trava = false; $('.rcard')?.classList.remove('erro'); if (vivo) novaQ(); }, 700); }
   };
   const tick = () => { if (!vivo || !$('.rap')) return; const r = Math.max(0, fim - Date.now()); $('.rbar i').style.width = r / 600 + '%'; $('.rbar').classList.toggle('pouco', r < 10000); if (r <= 0) return acaba(); if (!trava) { const q = Math.max(0, qFim - Date.now()); $('.qt i').style.width = q / 50 + '%'; $('.qt').classList.toggle('pouco', q < 2000); if (q <= 0) escolhe(null, null); } raf = requestAnimationFrame(tick); };
   const acaba = () => {
     vivo = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', tecla); S.rap ||= {}; const rec = pts > (S.rap[modo] || 0); if (rec) S.rap[modo] = pts; dia().n += pts + erros.length; salva(); if (rec && pts) festa();
     const er = [...new Map(erros.map(e => [e.ko, e])).values()].slice(0, 12);
-    M.innerHTML = `<div class="rap fimr"><p class="sub">${modo === 'letras' ? 'Letras' : 'Palavras'} em 60 segundos</p><strong class="rnum">${pts}</strong><p>${rec && pts ? 'Novo recorde!' : `Recorde: ${S.rap[modo] || 0}.`} Maior sequência: ${melhor}.</p>${er.length ? `<h3>Para revisar</h3><div class="chw">${er.map(e => `<button data-diz="${esc(e.ko)}"><span lang="ko">${esc(e.ko)}</span><em>${esc(resp(e))}</em></button>`).join('')}</div>` : ''}<div class="chips" style="justify-content:center"><button class="btn d" id="rn">Jogar de novo</button><button class="lk" id="rv">Outro modo</button></div></div>`;
+    M.innerHTML = `<div class="rap fimr"><p class="sub">${{ letras: 'Letras', palavras: 'Palavras', imagens: 'Imagens' }[modo]} em 60 segundos</p><strong class="rnum">${pts}</strong><p>${rec && pts ? 'Novo recorde!' : `Recorde: ${S.rap[modo] || 0}.`} Maior sequência: ${melhor}.</p>${er.length ? `<h3>Para revisar</h3><div class="chw">${er.map(e => `<button data-diz="${esc(e.ko)}"><span lang="ko">${esc(e.ko)}</span><em>${esc(modo === 'letras' ? e.r : e.pt)}</em></button>`).join('')}</div>` : ''}<div class="chips" style="justify-content:center"><button class="btn d" id="rn">Jogar de novo</button><button class="lk" id="rv">Outro modo</button></div></div>`;
     $('#rn').onclick = () => jogoRapido(modo); $('#rv').onclick = rapido;
   };
   const tecla = e => { if (+e.key >= 1 && +e.key <= 4) $$('#ro .op')[+e.key - 1]?.click(); };
@@ -141,7 +141,7 @@ function cartoes(ks) {
   M.innerHTML = `<div class="cards"><div class="rt"><button class="lk" id="cx">Sair</button><div class="rbar"><i></i></div><b id="cn"></b></div><div class="pilha"><div class="cartao" tabindex="0" aria-live="polite"></div></div><p class="sub p" style="text-align:center" id="cdica">Toque para virar. Arraste para a direita se lembrou, para a esquerda se não.</p><div class="chips" style="justify-content:center"><button class="btn l" id="cno">Não lembrei</button><button class="btn d" id="cok">Lembrei</button></div></div>`;
   const C = $('.cartao', M), pinta = () => {
     const k = ks[i], it = achaItem(k); virado = false; C.className = 'cartao entra'; C.style.transform = '';
-    C.innerHTML = `<div class="fr">${ko(it.ko, 'div', 'ko')}<span class="sub p">${k[0] === 'j' ? 'letra' : k[0] === 's' ? 'frase' : 'palavra'}</span></div><div class="vs"><div lang="ko" class="ko2">${esc(it.ko)}</div><p class="sub">${k[0] === 'j' ? esc(it.r) : esc(H.roman(it.ko))}</p><p class="pt">${esc(k[0] === 'j' ? it.h : it.pt)}</p></div>`;
+    C.innerHTML = `<div class="fr">${ko(it.ko, 'div', 'ko')}<span class="sub p">${k[0] === 'j' ? 'letra' : k[0] === 's' ? 'frase' : 'palavra'}</span></div><div class="vs">${fig(it.ko, 'fgc')}<div lang="ko" class="ko2">${esc(it.ko)}</div><p class="sub">${k[0] === 'j' ? esc(it.r) : esc(H.roman(it.ko))}</p><p class="pt">${esc(k[0] === 'j' ? it.h : it.pt)}</p></div>`;
     $('#cn').textContent = `${i + 1}/${ks.length}`; $('.rbar i', M).style.width = i / ks.length * 100 + '%';
   };
   const vira = () => { if (virado) return; virado = true; C.classList.add('virado'); vibra('toque'); diz(achaItem(ks[i]).ko); };

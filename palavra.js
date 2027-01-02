@@ -49,7 +49,7 @@ function consulta(t, alvo) {
   if (H.isJ(t) && t.length === 1 && LET.get(t)) return verLetra(t);
   const r = entende(t), base = r?.ko || t, dentro = !!ses, id = 'w:' + base, tem = !!S.srs[id];
   const frase = alvo?.closest('[data-fr]')?.dataset.fr, fr = frase && FRA.get(frase);
-  folha(`<div class="cp"><div class="cw"><span lang="ko" class="ko">${esc(t)}</span><span class="sons">${bsom(t)}${blen(t)}</span></div>${leitura(t)}
+  folha(`<div class="cp">${fig(base, 'fgc')}<div class="cw"><span lang="ko" class="ko">${esc(t)}</span><span class="sons">${bsom(t)}${blen(t)}</span></div>${leitura(t)}
   ${r ? `<p class="pt">${esc(r.pt)}</p>${r.part ? `<p class="nt">${ko(base, 'b')} + ${ko(r.part, 'b')} <span class="sub">${esc(PART[r.part])}</span></p>` : r.verbo ? `<p class="nt">Forma conjugada de ${ko(base, 'b')}</p>` : ''}` : `<p class="pt sub" id="cpq">${pensa ? 'Ainda não está no curso.' : 'Esta palavra ainda não está no curso.'}</p>`}
   ${fr && fr.ko !== t ? `<p class="nt sub">Na frase: ${esc(fr.pt)}</p>` : ''}</div>
   <h3 class="cpt">Como se escreve <button class="lk p" id="rev">ver de novo</button></h3>${soletra(t)}
